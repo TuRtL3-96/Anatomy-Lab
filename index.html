@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KMU 大體解剖跑台自學站｜Gross Anatomy Practical Master</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --success-border: #bbf7d0;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --warn-border: #fde68a;
+  --dispute-bg: #fff7ed;
+  --dispute-border: #fb923c;
+  --dispute-text: #9a3412;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --stage-bg: #0b1120;
+  --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-light: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: #1e3a5f;
+  --success: #22c55e;
+  --success-soft: #052e16;
+  --success-border: #166534;
+  --danger: #ef4444;
+  --danger-soft: #450a0a;
+  --danger-border: #991b1b;
+  --warn: #f59e0b;
+  --warn-soft: #451a03;
+  --warn-border: #92400e;
+  --dispute-bg: #431407;
+  --dispute-border: #f97316;
+  --dispute-text: #fed7aa;
+  --purple: #a78bfa;
+  --purple-soft: #2e1065;
+  --stage-bg: #020617;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+button, input, select, textarea { font-family: inherit; }
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+}
+.brand-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nav-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.nav-btn:hover { background: var(--surface-2); color: var(--text); }
+.nav-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.nav-count {
+  font-size: 0.75rem;
+  background: rgba(148, 163, 184, 0.2);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.nav-btn.active .nav-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+.theme-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+/* Main container */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Cards & Buttons */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+.btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+.btn-soft-success { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+.btn-soft-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.btn-soft-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+.btn-soft-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--border); }
+
+/* Filter Bar */
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.filter-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+.filter-grid {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+}
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 76px;
+  padding-top: 5px;
+}
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s ease;
+}
+.chip:hover { border-color: var(--primary); color: var(--text); }
+.chip.selected {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.chip .chip-cnt {
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+.mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.exam-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+select.input-select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+/* Timed Exam Banner */
+.exam-banner {
+  display: none;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: #f8fafc;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-lg);
+}
+.exam-banner.active { display: block; }
+.exam-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.timer-display {
+  font-size: 1.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.1);
+}
+.timer-display.warn { background: #b45309; color: #fef3c7; }
+.timer-display.danger { background: #b91c1c; color: #fee2e2; animation: pulse 0.8s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.timer-bar-wrap {
+  margin-top: 10px;
+  height: 7px;
+  background: rgba(255,255,255,0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.timer-bar-fill {
+  height: 100%;
+  background: #38bdf8;
+  transition: width 0.25s linear, background-color 0.25s ease;
+}
+
+/* Study Workspace */
+.study-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 1.08fr) minmax(340px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .study-grid { grid-template-columns: 1fr; }
+}
+
+.card-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.badge-exam { background: var(--primary-soft); color: var(--primary); }
+.badge-region { background: var(--purple-soft); color: var(--purple); }
+.badge-qnum { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.badge-dispute { background: var(--dispute-bg); color: var(--dispute-text); border: 1px solid var(--dispute-border); }
+.badge-mastered { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+.badge-wrong { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); border: 1px solid var(--danger-border); }
+
+/* Photo Stage */
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 74px;
+}
+@media (max-width: 960px) {
+  .stage-card { position: static; }
+}
+.stage-viewport {
+  position: relative;
+  background: var(--stage-bg);
+  min-height: 360px;
+  max-height: 62vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.stage-viewport img {
+  max-width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+}
+.stage-overlay-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.stage-pill {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(4px);
+}
+.stage-zoom-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(37, 99, 235, 0.88);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.stage-zoom-btn:hover { background: #1d4ed8; }
+.img-error-box {
+  display: none;
+  padding: 28px 20px;
+  text-align: center;
+  color: #cbd5e1;
+  max-width: 440px;
+}
+.img-error-box code {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 4px 8px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 6px;
+  color: #fde68a;
+  font-size: 0.84rem;
+  word-break: break-all;
+}
+.view-switcher {
+  padding: 10px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.view-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.view-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.view-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.thumb-strip {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+  background: var(--surface);
+  overflow-x: auto;
+}
+.thumb-item {
+  width: 66px;
+  height: 50px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: var(--stage-bg);
+  flex-shrink: 0;
+}
+.thumb-item.active { border-color: var(--primary); }
+.thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Right Study Column */
+.answer-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.spell-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.spell-input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.spell-input:focus { border-color: var(--primary); background: var(--surface); }
+.spell-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.feedback-box {
+  display: none;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+.feedback-box.show { display: block; }
+.feedback-box.correct { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+.feedback-box.near { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+.feedback-box.wrong { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+.reveal-section { display: none; }
+.reveal-section.show { display: block; }
+
+.ans-hero {
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.ans-en {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+.ans-zh {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 4px;
+}
+.accepts-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.accepts-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.accept-pill {
+  font-size: 0.78rem;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Dispute & Warn Callouts */
+.dispute-box {
+  background: var(--dispute-bg);
+  border: 2px solid var(--dispute-border);
+  color: var(--dispute-text);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+.dispute-title {
+  font-weight: 800;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.warn-box {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+.warn-title {
+  font-weight: 800;
+  color: var(--warn);
+  margin-bottom: 4px;
+}
+
+/* Steps */
+.steps-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.step-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.93rem;
+}
+.step-tag {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--primary);
+  margin-right: 4px;
+}
+
+/* Others */
+.others-box {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+}
+.others-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.others-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.other-tag {
+  font-size: 0.82rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.card-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.mark-actions, .nav-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Hidden prompt before reveal */
+.hidden-hint {
+  text-align: center;
+  padding: 26px 16px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+
+/* Lightbox */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(2, 6, 23, 0.94);
+  flex-direction: column;
+}
+.lightbox.open { display: flex; }
+.lb-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  color: #f8fafc;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lb-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lb-btn {
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+.lb-btn:hover { background: rgba(255,255,255,0.22); }
+.lb-btn.active { background: var(--primary); border-color: var(--primary); }
+.lb-stage {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  position: relative;
+  touch-action: none;
+}
+.lb-stage:active { cursor: grabbing; }
+.lb-stage img {
+  max-width: 92vw;
+  max-height: 82vh;
+  transform-origin: center center;
+  transition: transform 0.08s ease-out;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Grids for Must-Know, PK, Dispute, Search */
+.toolbar-inline {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.search-input {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.info-card-img {
+  height: 180px;
+  background: var(--stage-bg);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.info-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tier-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fff;
+}
+.tier-S { background: #dc2626; }
+.tier-A { background: #d97706; }
+.info-card-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.info-card-title { font-weight: 800; font-size: 1.02rem; }
+.info-card-sub { color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+.info-card-note {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.info-card-trap {
+  font-size: 0.86rem;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+/* PK Groups */
+.pk-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.pk-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.pk-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+}
+.pk-item-img {
+  height: 170px;
+  background: var(--stage-bg);
+  cursor: pointer;
+}
+.pk-item-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pk-item-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+/* Dispute & Search Rows */
+.list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 640px) {
+  .row-card { flex-direction: column; }
+}
+.row-thumb {
+  width: 112px;
+  height: 84px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--stage-bg);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.row-content { flex: 1; min-width: 0; }
+
+/* Stats & Sync */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.kpi-num { font-size: 1.9rem; font-weight: 800; color: var(--primary); }
+.kpi-label { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+.progress-label { width: 140px; font-weight: 600; flex-shrink: 0; }
+.progress-track {
+  flex: 1;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.progress-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+.sync-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  margin: 10px 0;
+}
+
+/* Modal (Exam Report) */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(15, 23, 42, 0.72);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: 820px;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 0.76rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: ui-monospace, monospace;
+}
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1100;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span>🦴 大體解剖跑台自學站</span>
+      <span class="brand-badge" id="totalBadge">載入中...</span>
+    </div>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-btn active" data-tab="study">🃏 刷題與跑台</button>
+      <button class="nav-btn" data-tab="must">🔥 必考地雷榜 <span class="nav-count" id="cntMust">0</span></button>
+      <button class="nav-btn" data-tab="pk">⚔️ 雙胞胎 PK <span class="nav-count" id="cntPk">0</span></button>
+      <button class="nav-btn" data-tab="dispute">⚖️ 爭議給分 <span class="nav-count" id="cntDispute">0</span></button>
+      <button class="nav-btn" data-tab="search">🔍 全域搜尋</button>
+      <button class="nav-btn" data-tab="sync">📊 進度同步</button>
+    </nav>
+    <button class="theme-btn" id="themeToggle" title="切換深色/淺色模式">🌙 深色</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- TAB 1: STUDY & TIMED PRACTICAL -->
+  <section class="tab-panel active" id="tab-study">
+    <!-- Filter Panel -->
+    <div class="panel" id="filterPanel">
+      <div class="filter-header">
+        <div class="filter-summary">
+          <strong>🎯 篩選題庫</strong>
+          <span class="badge badge-exam" id="matchedCountBadge">符合：0 題</span>
+          <span class="badge badge-wrong" id="wrongCountBadge">錯題本：0</span>
+          <span class="badge badge-mastered" id="masteredCountBadge">已熟練：0</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="toggleShuffleBtn">🔀 順序：依題號</button>
+          <button class="btn btn-sm" id="toggleFilterCollapseBtn">收合篩選 ▲</button>
+        </div>
+      </div>
+
+      <div class="filter-grid" id="filterBody">
+        <div class="filter-row">
+          <div class="filter-label">年份考次</div>
+          <div class="chip-group" id="examChips"></div>
+          <button class="btn btn-sm" id="examAllBtn">全選</button>
+        </div>
+        <div class="filter-row">
+          <div class="filter-label">解剖分區</div>
+          <div class="chip-group" id="regionChips"></div>
+          <button class="btn btn-sm" id="regionAllBtn">全選</button>
+        </div>
+        <div class="filter-row">
+          <div class="filter-label">學習狀態</div>
+          <div class="chip-group" id="statusChips">
+            <span class="chip selected" data-status="all">全部題目</span>
+            <span class="chip" data-status="unseen">🆕 僅未看過</span>
+            <span class="chip" data-status="unmastered">📌 未熟練</span>
+            <span class="chip" data-status="wrong">❌ 錯題本</span>
+            <span class="chip" data-status="starred">⭐ 收藏夾</span>
+            <span class="chip" data-status="dispute">⚖️ 僅含爭議規則</span>
+          </div>
+        </div>
+
+        <div class="mode-bar">
+          <div style="font-size:0.86rem;color:var(--text-muted);">
+            💡 快捷鍵：<span class="kbd">←</span>/<span class="kbd">→</span> 換題、<span class="kbd">1</span>/<span class="kbd">2</span> 切視角、<span class="kbd">Z</span> 放大鏡、<span class="kbd">Enter</span> 批改或看解答
+          </div>
+          <div class="exam-controls">
+            <strong style="font-size:0.88rem;">⏱️ 擬真跑台：</strong>
+            <select class="input-select" id="examSecSelect">
+              <option value="30">每站 30 秒（魔鬼速刷）</option>
+              <option value="45" selected>每站 45 秒（標準跑台）</option>
+              <option value="60">每站 60 秒（初學充裕）</option>
+            </select>
+            <select class="input-select" id="examLimitSelect">
+              <option value="10">測 10 站</option>
+              <option value="25">測 25 站</option>
+              <option value="50" selected>測 50 站（整場）</option>
+              <option value="9999">目前篩選全部</option>
+            </select>
+            <button class="btn btn-sm" id="soundToggleBtn" title="最後 5 秒提示音">🔊 提示音</button>
+            <button class="btn btn-primary btn-sm" id="startExamBtn">🚀 開始計時跑台</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timed Exam Active Banner -->
+    <div class="exam-banner" id="examBanner">
+      <div class="exam-banner-top">
+        <div>
+          <div style="font-size:0.84rem;opacity:0.8;">⏱️ 擬真跑台測驗進行中（輸入答案按 Enter 直接進下一站，時間到自動換站）</div>
+          <div style="font-size:1.15rem;font-weight:800;margin-top:2px;" id="examProgressText">第 1 / 50 站</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="timer-display" id="examTimerDisplay">00:45</div>
+          <button class="btn btn-sm" id="examNextStationBtn" style="background:#38bdf8;color:#0f172a;border:none;">送出並下一站 ⏭️</button>
+          <button class="btn btn-danger btn-sm" id="examFinishNowBtn">提前交卷結算</button>
+        </div>
+      </div>
+      <div class="timer-bar-wrap">
+        <div class="timer-bar-fill" id="examTimerBar" style="width:100%;"></div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="panel empty-state" id="studyEmptyState" style="display:none;">
+      <h3>沒有符合目前篩選條件的題目</h3>
+      <p style="margin:8px 0 14px;">請放寬考次、解剖分區或學習狀態條件。</p>
+      <button class="btn btn-primary" id="resetFilterBtn">重設全部篩選</button>
+    </div>
+
+    <!-- Study Workspace -->
+    <div id="studyWorkspace">
+      <div class="card-topbar">
+        <div class="badge-row" id="cardBadges"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <select class="input-select" id="jumpCardSelect" style="max-width:260px;"></select>
+          <span style="font-size:0.88rem;font-weight:700;color:var(--text-muted);" id="cardCounter">1 / 100</span>
+          <button class="btn btn-sm" id="prevCardBtnTop">⬅️ 上一題</button>
+          <button class="btn btn-sm" id="nextCardBtnTop">下一題 ➡️</button>
+        </div>
+      </div>
+
+      <div class="study-grid">
+        <!-- Left: Photo Stage -->
+        <div class="stage-card">
+          <div class="stage-viewport" id="stageViewport" title="點擊開啟全螢幕放大鏡細看綁線">
+            <img id="stageImg" src="" alt="大體解剖標本照片">
+            <div class="img-error-box" id="imgErrorBox">
+              <div style="font-size:1.5rem;margin-bottom:6px;">🖼️ 找不到圖片檔</div>
+              <div>網頁正在讀取：<br><code id="imgErrorPath"></code></div>
+              <div style="font-size:0.82rem;margin-top:8px;opacity:0.9;">
+                請確認 <strong>index.html</strong> 與 <strong>data/</strong> 已解壓放進與 <strong>images/</strong> 同一層的 <code>output/</code> 資料夾內。
+              </div>
+            </div>
+            <div class="stage-overlay-top">
+              <span class="stage-pill" id="viewIndicator">視角 1 / 2</span>
+              <button class="stage-zoom-btn" id="openLightboxBtn" type="button">🔍 放大鏡 (Z)</button>
+            </div>
+          </div>
+          <div class="view-switcher">
+            <div class="view-btns" id="viewBtns"></div>
+            <span style="font-size:0.8rem;color:var(--text-light);" id="imgFilenameLabel"></span>
+          </div>
+          <div class="thumb-strip" id="thumbStrip"></div>
+        </div>
+
+        <!-- Right: Quiz & Details -->
+        <div class="answer-panel">
+          <div class="spell-box">
+            <input type="text" class="spell-input" id="spellInput" autocomplete="off" spellcheck="false"
+              placeholder="輸入英文構造名稱（支援縮寫如 n. / a. / v. / br.），Enter 送出">
+            <button class="btn btn-primary" id="checkSpellBtn">批改</button>
+          </div>
+          <div class="spell-actions" id="freeStudyActions">
+            <button class="btn btn-soft-primary btn-sm" id="revealBtn">👁️ 顯示答案與看圖詳解</button>
+            <button class="btn btn-sm" id="hideBtn" style="display:none;">🙈 隱藏詳解重練</button>
+          </div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <div class="hidden-hint" id="hiddenHint">
+            先觀察左側照片的綁線／大頭針位置，試著拼出英文構造名稱，或點擊上方「<strong>顯示答案與看圖詳解</strong>」。
+          </div>
+
+          <div class="reveal-section" id="revealSection">
+            <div class="ans-hero">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <div class="ans-en" id="ansEn"></div>
+                  <div class="ans-zh" id="ansZh"></div>
+                </div>
+                <button class="btn btn-sm" id="copyAnsBtn" title="複製英文答案">📋 複製</button>
+              </div>
+              <div class="accepts-wrap" id="acceptsWrap"></div>
+            </div>
+
+            <div class="dispute-box" id="disputeBox" style="display:none;">
+              <div class="dispute-title">⚖️ 歷屆爭議給分標準（批改必看）</div>
+              <div id="disputeText"></div>
+            </div>
+
+            <div class="warn-box" id="warnBox" style="display:none;">
+              <div class="warn-title">⚠️ 易混淆比較與扣分避雷</div>
+              <div id="warnText"></div>
+            </div>
+
+            <div class="steps-wrap" id="stepsWrap"></div>
+
+            <div class="others-box" id="othersBox" style="display:none;">
+              <div class="others-title">🧭 周邊鄰居構造（順藤摸瓜參考）</div>
+              <div class="others-tags" id="othersTags"></div>
+            </div>
+          </div>
+
+          <div class="card-footer-actions" id="cardFooterActions">
+            <div class="mark-actions">
+              <button class="btn btn-sm" id="markMasteredBtn">✅ 標記熟練</button>
+              <button class="btn btn-sm" id="markWrongBtn">❌ 加入錯題本</button>
+              <button class="btn btn-sm" id="markStarBtn">⭐ 收藏</button>
+            </div>
+            <div class="nav-actions">
+              <button class="btn btn-sm" id="prevCardBtn">⬅️ 上一題</button>
+              <button class="btn btn-primary btn-sm" id="nextCardBtn">下一題 ➡️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MUST KNOW -->
+  <section class="tab-panel" id="tab-must">
+    <div class="panel">
+      <h2 style="margin-bottom:6px;">🔥 歷屆高頻必考與扣分地雷榜</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">精選 S 級零容忍陷阱與 A 級高頻重點構造，點擊卡片可立刻跳轉原題看雙視角大圖與 3 步驟詳解。</p>
+      <div class="toolbar-inline">
+        <select class="input-select" id="mustTierFilter">
+          <option value="all">全部等級 (S + A)</option>
+          <option value="S">🔴 僅 S 級（零容忍陷阱）</option>
+          <option value="A">🟠 僅 A 級（高頻核心）</option>
+        </select>
+        <select class="input-select" id="mustRegionFilter"></select>
+        <input type="text" class="search-input" id="mustSearchInput" placeholder="搜尋關鍵字（中英文、地雷、口訣）...">
+      </div>
+    </div>
+    <div class="card-grid" id="mustGrid"></div>
+  </section>
+
+  <!-- TAB 3: PK GROUPS -->
+  <section class="tab-panel" id="tab-pk">
+    <div class="panel">
+      <h2 style="margin-bottom:6px;">⚔️ 易混淆雙胞胎大體 PK 區</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">把考場最容易認錯的雙胞胎構造並排對照，直接比較位置與秒殺口訣。</p>
+      <div class="toolbar-inline">
+        <select class="input-select" id="pkRegionFilter"></select>
+        <input type="text" class="search-input" id="pkSearchInput" placeholder="搜尋 PK 主題或構造名稱...">
+      </div>
+    </div>
+    <div id="pkList"></div>
+  </section>
+
+  <!-- TAB 4: DISPUTE RULES -->
+  <section class="tab-panel" id="tab-dispute">
+    <div class="panel">
+      <h2 style="margin-bottom:6px;">⚖️ 歷屆爭議給分總整理速查表</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">整理全部含爭議給分規則的題目，考前快速掃一遍哪些縮寫給全對、哪些寫法只拿半對或全錯。</p>
+      <div class="toolbar-inline">
+        <input type="text" class="search-input" id="disputeSearchInput" placeholder="搜尋構造、半對、全錯、be specific...">
+        <select class="input-select" id="disputeExamFilter"></select>
+        <select class="input-select" id="disputeRegionFilter"></select>
+        <label class="chip" id="disputeBeSpecificLabel" style="cursor:pointer;">
+          <input type="checkbox" id="disputeBeSpecificOnly" style="margin-right:4px;"> 僅看 Be Specific 提醒
+        </label>
+      </div>
+      <div style="font-size:0.86rem;color:var(--text-muted);" id="disputeCountInfo"></div>
+    </div>
+    <div class="list-stack" id="disputeList"></div>
+  </section>
+
+  <!-- TAB 5: GLOBAL SEARCH -->
+  <section class="tab-panel" id="tab-search">
+    <div class="panel">
+      <h2 style="margin-bottom:6px;">🔍 跨考次全域搜尋</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">同時搜尋所有題目的英文答案、中文名稱、可接受縮寫、3 步驟詳解、鄰居構造、爭議規則與扣分地雷。</p>
+      <div class="toolbar-inline">
+        <input type="text" class="search-input" id="globalSearchInput" placeholder="輸入關鍵字，例如：facial、靜脈、be specific、尺神經、m106_mid_q12...">
+        <button class="btn" id="clearGlobalSearchBtn">清除</button>
+      </div>
+      <div style="font-size:0.86rem;color:var(--text-muted);" id="globalSearchInfo">輸入 1 個字以上即可即時搜尋全部題庫。</div>
+    </div>
+    <div class="list-stack" id="globalSearchResults"></div>
+  </section>
+
+  <!-- TAB 6: STATS & JSON SYNC -->
+  <section class="tab-panel" id="tab-sync">
+    <div class="kpi-grid" id="statsKpiGrid"></div>
+
+    <div class="study-grid">
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">📅 各考次熟練度</h3>
+        <div id="examProgressList"></div>
+        <h3 style="margin:18px 0 12px;">🧭 各解剖分區熟練度</h3>
+        <div id="regionProgressList"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:6px;">🔄 跨裝置進度同步（純靜態 JSON）</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
+          所有已看進度、已熟練、錯題本與收藏都自動儲存在本瀏覽器。換電腦、平板或手機刷題時，只要匯出或複製下方 JSON 即可無痛同步。
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-primary btn-sm" id="exportJsonFileBtn">📥 下載進度檔 (.json)</button>
+          <button class="btn btn-sm" id="copyJsonBtn">📋 複製 JSON 到剪貼簿</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            📤 選擇 .json 檔案匯入
+            <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;">
+          </label>
+        </div>
+
+        <textarea class="sync-textarea" id="syncJsonTextarea" placeholder="點上方「複製 JSON」或將另一台裝置的 JSON 貼到這裡..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-soft-primary btn-sm" id="importMergeBtn">🔀 合併貼上的 JSON（保留現有紀錄）</button>
+            <button class="btn btn-soft-warn btn-sm" id="importOverwriteBtn">♻️ 覆蓋還原貼上的 JSON</button>
+          </div>
+          <button class="btn btn-soft-danger btn-sm" id="resetProgressBtn">🗑️ 清空所有進度</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FULLSCREEN LIGHTBOX MAGNIFIER -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-bar">
+    <div style="font-weight:700;" id="lbTitle">圖片放大鏡</div>
+    <div class="lb-controls">
+      <div id="lbViewBtns" style="display:flex;gap:6px;"></div>
+      <button class="lb-btn" id="lbZoomOut">－ 縮小</button>
+      <span id="lbZoomLevel" style="min-width:48px;text-align:center;font-weight:700;">100%</span>
+      <button class="lb-btn" id="lbZoomIn">＋ 放大</button>
+      <button class="lb-btn" id="lbZoomReset">重設</button>
+      <button class="lb-btn" id="lbClose" style="background:#dc2626;border-color:#dc2626;">✕ 關閉 (ESC)</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <img id="lbImg" src="" alt="放大檢視">
+  </div>
+</div>
+
+<!-- TIMED EXAM REPORT MODAL -->
+<div class="modal-backdrop" id="examReportModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="examReportTitle">🏁 跑台測驗結算報告</h3>
+      <button class="btn btn-sm" id="closeExamReportBtn">✕ 關閉</button>
+    </div>
+    <div class="modal-body" id="examReportBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-soft-danger" id="addAllMissedToWrongBtn">❌ 將全部答錯題加入錯題本</button>
+      <button class="btn btn-primary" id="finishExamReportBtn">返回自由刷題</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- =========================================================
+     題庫資料掛載區（未來新增 M110 / M111 / M112 只要多加一行）
+     ========================================================= -->
+<script>window.ANATOMY_CARDS = [];</script>
+<script src="data/m106_mid.js"></script>
+<script src="data/m106_final.js"></script>
+<!-- 範例：未來新增考次時，把 .js 放進 data/ 資料夾並在這裡加一行：
+<script src="data/m110_mid.js"></script>
+<script src="data/m111_mid.js"></script>
+-->
+<script src="data/anatomy_extras.js"></script>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "kmu_gross_anatomy_progress_v1";
+  const THEME_KEY = "kmu_gross_anatomy_theme_v1";
+
+  const CARDS = Array.isArray(window.ANATOMY_CARDS) ? window.ANATOMY_CARDS : [];
+  const CARD_BY_ID = {};
+  CARDS.forEach(c => { CARD_BY_ID[c.id] = c; });
+
+  const MUST_KNOW = Array.isArray(window.MUST_KNOW) ? window.MUST_KNOW : [];
+  const DISPUTE_RULES = Array.isArray(window.DISPUTE_RULES) ? window.DISPUTE_RULES : [];
+  const PK_GROUPS = Array.isArray(window.PK_GROUPS) ? window.PK_GROUPS : [];
+
+  // Dynamic Exams & Regions extracted from loaded cards
+  const EXAMS = [];
+  const EXAM_MAP = {};
+  const REGIONS = [];
+  const REGION_MAP = {};
+  CARDS.forEach(c => {
+    if (!EXAM_MAP[c.examId]) {
+      EXAM_MAP[c.examId] = { id: c.examId, label: c.examLabel || c.examId, count: 0 };
+      EXAMS.push(EXAM_MAP[c.examId]);
+    }
+    EXAM_MAP[c.examId].count++;
+
+    if (!REGION_MAP[c.region]) {
+      REGION_MAP[c.region] = { id: c.region, label: c.regionLabel || c.region, count: 0 };
+      REGIONS.push(REGION_MAP[c.region]);
+    }
+    REGION_MAP[c.region].count++;
+  });
+
+  // Progress State
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { seen: {}, mastered: {}, wrong: {}, starred: {}, updatedAt: null };
+      const parsed = JSON.parse(raw);
+      return {
+        seen: parsed.seen || {},
+        mastered: parsed.mastered || {},
+        wrong: parsed.wrong || {},
+        starred: parsed.starred || {},
+        updatedAt: parsed.updatedAt || null
+      };
+    } catch (e) {
+      return { seen: {}, mastered: {}, wrong: {}, starred: {}, updatedAt: null };
+    }
+  }
+
+  let progress = loadProgress();
+  function saveProgress() {
+    progress.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    updateStatusCounts();
+  }
+
+  // App State
+  const state = {
+    selectedExams: new Set(EXAMS.map(e => e.id)),
+    selectedRegions: new Set(REGIONS.map(r => r.id)),
+    statusFilter: "all",
+    shuffle: false,
+    filteredCards: [],
+    currentIndex: 0,
+    currentImgIdx: 0,
+    revealed: false,
+    soundEnabled: true,
+    // Timed exam
+    examActive: false,
+    examCards: [],
+    examIdx: 0,
+    examSecPerStation: 45,
+    examSecLeft: 45,
+    examTimerId: null,
+    examAnswers: [], // { card, userInput, grade, secondsUsed }
+    // Lightbox
+    lbOpen: false,
+    lbImgs: [],
+    lbIdx: 0,
+    lbScale: 1,
+    lbX: 0,
+    lbY: 0,
+    lbDragging: false,
+    lbDragStartX: 0,
+    lbDragStartY: 0
+  };
+
+  // Helpers
+  const $ = id => document.getElementById(id);
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  // Web Audio Beep for Timed Exam
+  let audioCtx = null;
+  function playBeep(freq, durationMs) {
+    if (!state.soundEnabled) return;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq || 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); }, durationMs || 120);
+    } catch (e) {}
+  }
+
+  // Spelling Normalizer & Anatomy-aware Grader
+  const ABBREV_MAP = {
+    "a": "artery", "aa": "arteries",
+    "v": "vein", "vv": "veins",
+    "n": "nerve", "nn": "nerves",
+    "m": "muscle", "mm": "muscles",
+    "lig": "ligament", "ligg": "ligaments",
+    "br": "branch", "brs": "branches",
+    "inf": "inferior", "sup": "superior",
+    "ant": "anterior", "post": "posterior",
+    "med": "medial", "lat": "lateral",
+    "ext": "external", "int": "internal",
+    "rt": "right", "r": "right",
+    "lt": "left", "l": "left",
+    "cn": "cranial nerve",
+    "div": "division",
+    "tr": "trunk",
+    "gl": "gland",
+    "proc": "process",
+    "for": "foramen",
+    "gang": "ganglion",
+    "fasc": "fascia",
+    "tend": "tendon",
+    "cart": "cartilage",
+    "surf": "surface",
+    "superf": "superficial",
+    "prof": "profundus",
+    "comm": "common",
+    "desc": "descending",
+    "asc": "ascending",
+    "trans": "transverse"
+  };
+
+  function normalizeAnatomyText(str) {
+    let s = String(str || "").toLowerCase().trim();
+    s = s.replace(/[’'`]/g, "'");
+    s = s.replace(/\([^)]*\)/g, " ");
+    s = s.replace(/[.,\/#!$%\^&\*;:{}=\-_~?]/g, " ");
+    const tokens = s.split(/\s+/).filter(Boolean).map(tok => ABBREV_MAP[tok] || tok);
+    return tokens.join(" ");
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function gradeSpelling(userInput, card) {
+    const raw = String(userInput || "").trim();
+    if (!raw) return { status: "empty", bestDist: 99, matched: "" };
+
+    const normUser = normalizeAnatomyText(raw);
+    const candidates = [card.ans].concat(Array.isArray(card.accepts) ? card.accepts : []);
+    if (card.zh) candidates.push(card.zh);
+
+    let bestDist = 999;
+    let bestSim = 0;
+    let matchedTarget = card.ans;
+
+    for (const cand of candidates) {
+      if (!cand) continue;
+      const rawCand = cand.trim().toLowerCase();
+      if (raw.toLowerCase() === rawCand) {
+        return { status: "correct", bestDist: 0, matched: cand };
+      }
+      const normCand = normalizeAnatomyText(cand);
+      if (normUser && normUser === normCand) {
+        return { status: "correct", bestDist: 0, matched: cand };
+      }
+      if (normUser && normCand) {
+        const d = levenshtein(normUser, normCand);
+        const maxLen = Math.max(normUser.length, normCand.length);
+        const sim = maxLen > 0 ? 1 - d / maxLen : 0;
+        if (d < bestDist || (d === bestDist && sim > bestSim)) {
+          bestDist = d;
+          bestSim = sim;
+          matchedTarget = cand;
+        }
+      }
+    }
+
+    if ((bestDist <= 2 && normUser.length >= 6) || bestSim >= 0.84) {
+      return { status: "near", bestDist, matched: matchedTarget };
+    }
+    return { status: "wrong", bestDist, matched: card.ans };
+  }
+
+  // Theme
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("themeToggle").textContent = theme === "dark" ? "☀️ 淺色" : "🌙 深色";
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+  const savedTheme = (function() {
+    try { return localStorage.getItem(THEME_KEY) || "light"; } catch (e) { return "light"; }
+  })();
+  applyTheme(savedTheme);
+  $("themeToggle").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  // Navigation Tabs
+  function switchTab(tabName) {
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => {
+      p.classList.toggle("active", p.id === "tab-" + tabName);
+    });
+    if (tabName === "sync") renderStats();
+  }
+  $("navTabs").addEventListener("click", e => {
+    const btn = e.target.closest(".nav-btn");
+    if (!btn) return;
+    if (state.examActive && btn.dataset.tab !== "study") {
+      if (!confirm("目前正在進行計時跑台測驗，切換分頁將會暫停並結束測驗，確定嗎？")) return;
+      stopExam(false);
+    }
+    switchTab(btn.dataset.tab);
+  });
+
+  // Jump to any card from Must-Know / PK / Dispute / Search
+  function jumpToCardById(cardId) {
+    if (!CARD_BY_ID[cardId]) {
+      showToast("找不到該題卡片：" + cardId);
+      return;
+    }
+    if (state.examActive) stopExam(false);
+    switchTab("study");
+
+    let idx = state.filteredCards.findIndex(c => c.id === cardId);
+    if (idx === -1) {
+      // Expand filters so card is visible
+      const card = CARD_BY_ID[cardId];
+      state.selectedExams.add(card.examId);
+      state.selectedRegions.add(card.region);
+      state.statusFilter = "all";
+      renderFilterChips();
+      applyFilters(false);
+      idx = state.filteredCards.findIndex(c => c.id === cardId);
+    }
+    if (idx >= 0) {
+      state.currentIndex = idx;
+      state.currentImgIdx = 0;
+      state.revealed = true;
+      renderCurrentCard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  // Render Filter Chips
+  function renderFilterChips() {
+    $("examChips").innerHTML = EXAMS.map(e => `
+      <span class="chip ${state.selectedExams.has(e.id) ? "selected" : ""}" data-exam="${escapeHtml(e.id)}">
+        ${escapeHtml(e.label)} <span class="chip-cnt">(${e.count})</span>
+      </span>
+    `).join("");
+
+    $("regionChips").innerHTML = REGIONS.map(r => `
+      <span class="chip ${state.selectedRegions.has(r.id) ? "selected" : ""}" data-region="${escapeHtml(r.id)}">
+        ${escapeHtml(r.label)} <span class="chip-cnt">(${r.count})</span>
+      </span>
+    `).join("");
+
+    document.querySelectorAll("#statusChips .chip").forEach(ch => {
+      ch.classList.toggle("selected", ch.dataset.status === state.statusFilter);
+    });
+  }
+
+  $("examChips").addEventListener("click", e => {
+    const ch = e.target.closest(".chip");
+    if (!ch) return;
+    const id = ch.dataset.exam;
+    if (state.selectedExams.has(id)) {
+      if (state.selectedExams.size > 1) state.selectedExams.delete(id);
+      else showToast("至少需保留 1 個考次");
+    } else {
+      state.selectedExams.add(id);
+    }
+    renderFilterChips();
+    applyFilters(true);
+  });
+
+  $("regionChips").addEventListener("click", e => {
+    const ch = e.target.closest(".chip");
+    if (!ch) return;
+    const id = ch.dataset.region;
+    if (state.selectedRegions.has(id)) {
+      if (state.selectedRegions.size > 1) state.selectedRegions.delete(id);
+      else showToast("至少需保留 1 個解剖分區");
+    } else {
+      state.selectedRegions.add(id);
+    }
+    renderFilterChips();
+    applyFilters(true);
+  });
+
+  $("examAllBtn").addEventListener("click", () => {
+    state.selectedExams = new Set(EXAMS.map(e => e.id));
+    renderFilterChips();
+    applyFilters(true);
+  });
+  $("regionAllBtn").addEventListener("click", () => {
+    state.selectedRegions = new Set(REGIONS.map(r => r.id));
+    renderFilterChips();
+    applyFilters(true);
+  });
+
+  $("statusChips").addEventListener("click", e => {
+    const ch = e.target.closest(".chip");
+    if (!ch) return;
+    state.statusFilter = ch.dataset.status;
+    renderFilterChips();
+    applyFilters(true);
+  });
+
+  $("toggleShuffleBtn").addEventListener("click", () => {
+    state.shuffle = !state.shuffle;
+    $("toggleShuffleBtn").textContent = state.shuffle ? "🔀 順序：已隨機洗牌" : "🔀 順序：依題號";
+    $("toggleShuffleBtn").classList.toggle("btn-soft-primary", state.shuffle);
+    applyFilters(true);
+  });
+
+  $("toggleFilterCollapseBtn").addEventListener("click", () => {
+    const body = $("filterBody");
+    const hidden = body.style.display === "none";
+    body.style.display = hidden ? "grid" : "none";
+    $("toggleFilterCollapseBtn").textContent = hidden ? "收合篩選 ▲" : "展開篩選 ▼";
+  });
+
+  $("resetFilterBtn").addEventListener("click", () => {
+    state.selectedExams = new Set(EXAMS.map(e => e.id));
+    state.selectedRegions = new Set(REGIONS.map(r => r.id));
+    state.statusFilter = "all";
+    renderFilterChips();
+    applyFilters(true);
+  });
+
+  function updateStatusCounts() {
+    $("totalBadge").textContent = `題庫 ${CARDS.length} 題`;
+    $("cntMust").textContent = MUST_KNOW.length;
+    $("cntPk").textContent = PK_GROUPS.length;
+    $("cntDispute").textContent = DISPUTE_RULES.length;
+    $("wrongCountBadge").textContent = `錯題本：${Object.keys(progress.wrong).length}`;
+    $("masteredCountBadge").textContent = `已熟練：${Object.keys(progress.mastered).length}`;
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function applyFilters(resetIdx) {
+    let list = CARDS.filter(c => {
+      if (!state.selectedExams.has(c.examId)) return false;
+      if (!state.selectedRegions.has(c.region)) return false;
+      if (state.statusFilter === "unseen" && progress.seen[c.id]) return false;
+      if (state.statusFilter === "unmastered" && progress.mastered[c.id]) return false;
+      if (state.statusFilter === "wrong" && !progress.wrong[c.id]) return false;
+      if (state.statusFilter === "starred" && !progress.starred[c.id]) return false;
+      if (state.statusFilter === "dispute" && !(c.dispute && c.dispute.trim())) return false;
+      return true;
+    });
+
+    if (state.shuffle) list = shuffleArray(list);
+    state.filteredCards = list;
+    $("matchedCountBadge").textContent = `符合：${list.length} 題`;
+
+    if (resetIdx) {
+      state.currentIndex = 0;
+      state.currentImgIdx = 0;
+      state.revealed = false;
+    } else if (state.currentIndex >= list.length) {
+      state.currentIndex = Math.max(0, list.length - 1);
+    }
+
+    renderJumpDropdown();
+    renderCurrentCard();
+  }
+
+  function renderJumpDropdown() {
+    const sel = $("jumpCardSelect");
+    const list = state.examActive ? state.examCards : state.filteredCards;
+    sel.innerHTML = list.map((c, idx) => {
+      const qStr = String(c.qNum).padStart(2, "0");
+      const label = state.examActive
+        ? `第 ${idx + 1} 站（${c.examLabel} Q${qStr}）`
+        : `#${idx + 1} ${c.examLabel} Q${qStr} [${c.regionLabel}]`;
+      return `<option value="${idx}">${escapeHtml(label)}</option>`;
+    }).join("");
+    sel.disabled = state.examActive;
+  }
+
+  $("jumpCardSelect").addEventListener("change", e => {
+    if (state.examActive) return;
+    state.currentIndex = Number(e.target.value) || 0;
+    state.currentImgIdx = 0;
+    state.revealed = false;
+    renderCurrentCard();
+  });
+
+  function getActiveCardList() {
+    return state.examActive ? state.examCards : state.filteredCards;
+  }
+  function getActiveIndex() {
+    return state.examActive ? state.examIdx : state.currentIndex;
+  }
+  function getCurrentCard() {
+    const list = getActiveCardList();
+    return list[getActiveIndex()] || null;
+  }
+
+  function renderCurrentCard() {
+    const list = getActiveCardList();
+    if (!list.length) {
+      $("studyEmptyState").style.display = "block";
+      $("studyWorkspace").style.display = "none";
+      return;
+    }
+    $("studyEmptyState").style.display = "none";
+    $("studyWorkspace").style.display = "block";
+
+    const idx = getActiveIndex();
+    const card = list[idx];
+    if (!state.examActive) {
+      progress.seen[card.id] = true;
+      saveProgress();
+    }
+
+    const qStr = String(card.qNum).padStart(2, "0");
+    $("cardCounter").textContent = `${idx + 1} / ${list.length}`;
+    $("jumpCardSelect").value = String(idx);
+
+    // Badges
+    const badges = [
+      `<span class="badge badge-exam">${escapeHtml(card.examLabel)}</span>`,
+      `<span class="badge badge-qnum">Q${qStr}</span>`,
+      `<span class="badge badge-region">${escapeHtml(card.regionLabel)}</span>`
+    ];
+    if (card.dispute && card.dispute.trim()) {
+      badges.push(`<span class="badge badge-dispute">⚖️ 爭議給分</span>`);
+    }
+    if (!state.examActive && progress.mastered[card.id]) {
+      badges.push(`<span class="badge badge-mastered">✅ 已熟練</span>`);
+    }
+    if (!state.examActive && progress.wrong[card.id]) {
+      badges.push(`<span class="badge badge-wrong">❌ 錯題本</span>`);
+    }
+    $("cardBadges").innerHTML = badges.join("");
+
+    // Render images
+    const imgs = Array.isArray(card.imgs) && card.imgs.length ? card.imgs : [];
+    if (state.currentImgIdx >= imgs.length) state.currentImgIdx = 0;
+    renderStageImage(imgs, state.currentImgIdx);
+
+    // Reset input & feedback
+    $("spellInput").value = "";
+    const fb = $("feedbackBox");
+    fb.className = "feedback-box";
+    fb.innerHTML = "";
+
+    // Reveal vs Hidden
+    const isRevealed = state.examActive ? false : state.revealed;
+    $("revealSection").classList.toggle("show", isRevealed);
+    $("hiddenHint").style.display = isRevealed ? "none" : "block";
+    $("freeStudyActions").style.display = state.examActive ? "none" : "flex";
+    $("revealBtn").style.display = isRevealed ? "none" : "inline-flex";
+    $("hideBtn").style.display = isRevealed ? "inline-flex" : "none";
+    $("checkSpellBtn").textContent = state.examActive ? "送出下一站" : "批改";
+    $("cardFooterActions").style.display = state.examActive ? "none" : "flex";
+    $("prevCardBtnTop").disabled = state.examActive || idx <= 0;
+    $("nextCardBtnTop").disabled = state.examActive || idx >= list.length - 1;
+    $("prevCardBtn").disabled = idx <= 0;
+    $("nextCardBtn").disabled = idx >= list.length - 1;
+
+    if (state.examActive) {
+      $("hiddenHint").innerHTML = "⏱️ <strong>跑台測驗進行中</strong>：請直接看左側照片並在上方輸入英文構造名稱，按 <span class='kbd'>Enter</span> 送出進入下一站。";
+    } else {
+      $("hiddenHint").innerHTML = "先觀察左側照片的綁線／大頭針位置，試著拼出英文構造名稱，或點擊上方「<strong>顯示答案與看圖詳解</strong>」。";
+    }
+
+    // Fill details
+    $("ansEn").textContent = card.ans || "";
+    $("ansZh").textContent = card.zh || "";
+    const accepts = Array.isArray(card.accepts) ? card.accepts.filter(Boolean) : [];
+    if (accepts.length) {
+      $("acceptsWrap").innerHTML = `<span class="accepts-label">可接受寫法：</span>` +
+        accepts.map(a => `<span class="accept-pill">${escapeHtml(a)}</span>`).join("");
+    } else {
+      $("acceptsWrap").innerHTML = "";
+    }
+
+    if (card.dispute && card.dispute.trim()) {
+      $("disputeBox").style.display = "block";
+      $("disputeText").textContent = card.dispute;
+    } else {
+      $("disputeBox").style.display = "none";
+    }
+
+    if (card.warn && card.warn.trim()) {
+      $("warnBox").style.display = "block";
+      $("warnText").textContent = card.warn;
+    } else {
+      $("warnBox").style.display = "none";
+    }
+
+    const steps = Array.isArray(card.steps) ? card.steps : [];
+    $("stepsWrap").innerHTML = steps.map(st => {
+      const m = st.match(/^(【[^】]+】)(.*)$/s);
+      if (m) {
+        return `<div class="step-item"><span class="step-tag">${escapeHtml(m[1])}</span>${escapeHtml(m[2])}</div>`;
+      }
+      return `<div class="step-item">${escapeHtml(st)}</div>`;
+    }).join("");
+
+    const others = Array.isArray(card.others) ? card.others.filter(Boolean) : [];
+    if (others.length) {
+      $("othersBox").style.display = "block";
+      $("othersTags").innerHTML = others.map(o => `<span class="other-tag">${escapeHtml(o)}</span>`).join("");
+    } else {
+      $("othersBox").style.display = "none";
+    }
+
+    updateMarkButtons(card);
+  }
+
+  function renderStageImage(imgs, imgIdx) {
+    const imgEl = $("stageImg");
+    const errBox = $("imgErrorBox");
+    const path = imgs[imgIdx] || "";
+
+    imgEl.style.display = "block";
+    errBox.style.display = "none";
+    imgEl.onerror = () => {
+      imgEl.style.display = "none";
+      errBox.style.display = "block";
+      $("imgErrorPath").textContent = path || "(無圖片路徑)";
+    };
+    imgEl.src = path;
+
+    $("viewIndicator").textContent = imgs.length > 1 ? `視角 ${imgIdx + 1} / ${imgs.length}` : "單視角照片";
+    $("imgFilenameLabel").textContent = path.split("/").pop() || "";
+
+    $("viewBtns").innerHTML = imgs.map((p, i) => `
+      <button type="button" class="view-btn ${i === imgIdx ? "active" : ""}" data-view="${i}">
+        視角 ${i + 1}${imgs.length === 2 ? (i === 0 ? " (圖A)" : " (圖B)") : ""}
+      </button>
+    `).join("");
+
+    if (imgs.length > 1) {
+      $("thumbStrip").style.display = "flex";
+      $("thumbStrip").innerHTML = imgs.map((p, i) => `
+        <div class="thumb-item ${i === imgIdx ? "active" : ""}" data-view="${i}">
+          <img src="${escapeHtml(p)}" alt="視角 ${i + 1}">
+        </div>
+      `).join("");
+    } else {
+      $("thumbStrip").style.display = "none";
+      $("thumbStrip").innerHTML = "";
+    }
+  }
+
+  $("viewBtns").addEventListener("click", e => {
+    const btn = e.target.closest(".view-btn");
+    if (!btn) return;
+    const card = getCurrentCard();
+    if (!card) return;
+    state.currentImgIdx = Number(btn.dataset.view) || 0;
+    renderStageImage(card.imgs || [], state.currentImgIdx);
+  });
+  $("thumbStrip").addEventListener("click", e => {
+    const item = e.target.closest(".thumb-item");
+    if (!item) return;
+    const card = getCurrentCard();
+    if (!card) return;
+    state.currentImgIdx = Number(item.dataset.view) || 0;
+    renderStageImage(card.imgs || [], state.currentImgIdx);
+  });
+
+  function updateMarkButtons(card) {
+    const isMastered = !!progress.mastered[card.id];
+    const isWrong = !!progress.wrong[card.id];
+    const isStar = !!progress.starred[card.id];
+
+    $("markMasteredBtn").className = "btn btn-sm " + (isMastered ? "btn-success" : "");
+    $("markMasteredBtn").textContent = isMastered ? "✅ 已熟練" : "✅ 標記熟練";
+
+    $("markWrongBtn").className = "btn btn-sm " + (isWrong ? "btn-danger" : "");
+    $("markWrongBtn").textContent = isWrong ? "❌ 已在錯題本" : "❌ 加入錯題本";
+
+    $("markStarBtn").className = "btn btn-sm " + (isStar ? "btn-warn" : "");
+    $("markStarBtn").textContent = isStar ? "⭐ 已收藏" : "⭐ 收藏";
+  }
+
+  $("markMasteredBtn").addEventListener("click", () => {
+    const card = getCurrentCard();
+    if (!card) return;
+    if (progress.mastered[card.id]) {
+      delete progress.mastered[card.id];
+    } else {
+      progress.mastered[card.id] = true;
+      delete progress.wrong[card.id];
+    }
+    saveProgress();
+    renderCurrentCard();
+  });
+
+  $("markWrongBtn").addEventListener("click", () => {
+    const card = getCurrentCard();
+    if (!card) return;
+    if (progress.wrong[card.id]) {
+      delete progress.wrong[card.id];
+    } else {
+      progress.wrong[card.id] = true;
+      delete progress.mastered[card.id];
+    }
+    saveProgress();
+    renderCurrentCard();
+  });
+
+  $("markStarBtn").addEventListener("click", () => {
+    const card = getCurrentCard();
+    if (!card) return;
+    if (progress.starred[card.id]) delete progress.starred[card.id];
+    else progress.starred[card.id] = true;
+    saveProgress();
+    updateMarkButtons(card);
+  });
+
+  $("copyAnsBtn").addEventListener("click", () => {
+    const card = getCurrentCard();
+    if (!card) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(card.ans).then(() => showToast("已複製：" + card.ans));
+    }
+  });
+
+  // Reveal / Hide
+  $("revealBtn").addEventListener("click", () => {
+    state.revealed = true;
+    renderCurrentCard();
+  });
+  $("hideBtn").addEventListener("click", () => {
+    state.revealed = false;
+    renderCurrentCard();
+  });
+
+  // Check Spelling (Free Study or Timed Exam Submit)
+  function handleSpellSubmit() {
+    const card = getCurrentCard();
+    if (!card) return;
+    const val = $("spellInput").value.trim();
+
+    if (state.examActive) {
+      recordAndAdvanceExam(val);
+      return;
+    }
+
+    if (!val) {
+      state.revealed = true;
+      renderCurrentCard();
+      return;
+    }
+
+    const res = gradeSpelling(val, card);
+    state.revealed = true;
+    renderCurrentCard();
+    $("spellInput").value = val;
+
+    const fb = $("feedbackBox");
+    if (res.status === "correct") {
+      fb.className = "feedback-box show correct";
+      fb.innerHTML = `<strong>✅ 完全正確！</strong> 你的作答「${escapeHtml(val)}」符合標準／可接受寫法。` +
+        `<div style="margin-top:8px;"><button class="btn btn-success btn-sm" id="fbMarkMastered">順手標記為已熟練</button></div>`;
+      const btn = $("fbMarkMastered");
+      if (btn) btn.onclick = () => {
+        progress.mastered[card.id] = true;
+        delete progress.wrong[card.id];
+        saveProgress();
+        renderCurrentCard();
+        showToast("已標記為熟練！");
+      };
+    } else if (res.status === "near") {
+      fb.className = "feedback-box show near";
+      fb.innerHTML = `<strong>⚠️ 拼字非常接近（僅差 ${res.bestDist} 字元）</strong>：你輸入「${escapeHtml(val)}」，比對最接近「${escapeHtml(res.matched)}」。請核對爭議給分規則後自行判定：` +
+        `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">` +
+        `<button class="btn btn-soft-success btn-sm" id="fbSelfOk">算我對（不加錯題）</button>` +
+        `<button class="btn btn-soft-danger btn-sm" id="fbSelfWrong">嚴格一點（加進錯題本）</button></div>`;
+      $("fbSelfOk").onclick = () => { showToast("已採計為答對！"); };
+      $("fbSelfWrong").onclick = () => {
+        progress.wrong[card.id] = true;
+        delete progress.mastered[card.id];
+        saveProgress();
+        updateMarkButtons(card);
+        showToast("已加入錯題本");
+      };
+    } else {
+      progress.wrong[card.id] = true;
+      delete progress.mastered[card.id];
+      saveProgress();
+      updateMarkButtons(card);
+      fb.className = "feedback-box show wrong";
+      fb.innerHTML = `<strong>❌ 答錯了（已自動加入錯題本）</strong>：你輸入「${escapeHtml(val)}」。請確認下方標準答案與爭議給分規則。` +
+        `<div style="margin-top:8px;"><button class="btn btn-sm" id="fbOverrideOk">我寫的是同義詞，移出錯題本</button></div>`;
+      $("fbOverrideOk").onclick = () => {
+        delete progress.wrong[card.id];
+        saveProgress();
+        updateMarkButtons(card);
+        fb.className = "feedback-box show correct";
+        fb.innerHTML = "<strong>✅ 已手動改判為正確並移出錯題本。</strong>";
+      };
+    }
+  }
+
+  $("checkSpellBtn").addEventListener("click", handleSpellSubmit);
+  $("spellInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSpellSubmit();
+    }
+  });
+
+  // Navigation Prev/Next
+  function goPrev() {
+    if (state.examActive || state.currentIndex <= 0) return;
+    state.currentIndex--;
+    state.currentImgIdx = 0;
+    state.revealed = false;
+    renderCurrentCard();
+  }
+  function goNext() {
+    if (state.examActive || state.currentIndex >= state.filteredCards.length - 1) return;
+    state.currentIndex++;
+    state.currentImgIdx = 0;
+    state.revealed = false;
+    renderCurrentCard();
+  }
+  $("prevCardBtn").addEventListener("click", goPrev);
+  $("nextCardBtn").addEventListener("click", goNext);
+  $("prevCardBtnTop").addEventListener("click", goPrev);
+  $("nextCardBtnTop").addEventListener("click", goNext);
+
+  // Timed Practical Exam Logic
+  $("soundToggleBtn").addEventListener("click", () => {
+    state.soundEnabled = !state.soundEnabled;
+    $("soundToggleBtn").textContent = state.soundEnabled ? "🔊 提示音" : "🔇 靜音";
+  });
+
+  $("startExamBtn").addEventListener("click", () => {
+    if (!state.filteredCards.length) {
+      showToast("目前篩選條件下沒有題目可以測驗");
+      return;
+    }
+    const sec = Number($("examSecSelect").value) || 45;
+    const limit = Number($("examLimitSelect").value) || 50;
+    const pool = shuffleArray(state.filteredCards).slice(0, limit);
+
+    state.examActive = true;
+    state.examCards = pool;
+    state.examIdx = 0;
+    state.examSecPerStation = sec;
+    state.examSecLeft = sec;
+    state.examAnswers = [];
+    state.currentImgIdx = 0;
+    state.revealed = false;
+
+    $("filterPanel").style.display = "none";
+    $("examBanner").classList.add("active");
+    renderJumpDropdown();
+    renderCurrentCard();
+    startStationTimer();
+    $("spellInput").focus();
+    playBeep(660, 140);
+  });
+
+  function startStationTimer() {
+    clearInterval(state.examTimerId);
+    state.examSecLeft = state.examSecPerStation;
+    updateExamBannerUI();
+    state.examTimerId = setInterval(() => {
+      state.examSecLeft--;
+      updateExamBannerUI();
+      if (state.examSecLeft <= 5 && state.examSecLeft > 0) {
+        playBeep(880, 90);
+      }
+      if (state.examSecLeft <= 0) {
+        playBeep(440, 260);
+        const val = $("spellInput").value.trim();
+        recordAndAdvanceExam(val);
+      }
+    }, 1000);
+  }
+
+  function updateExamBannerUI() {
+    const total = state.examCards.length;
+    $("examProgressText").textContent = `第 ${state.examIdx + 1} / ${total} 站`;
+    const mins = Math.floor(state.examSecLeft / 60);
+    const secs = state.examSecLeft % 60;
+    const timerEl = $("examTimerDisplay");
+    timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    timerEl.className = "timer-display" + (state.examSecLeft <= 5 ? " danger" : state.examSecLeft <= 15 ? " warn" : "");
+    const pct = Math.max(0, (state.examSecLeft / state.examSecPerStation) * 100);
+    const bar = $("examTimerBar");
+    bar.style.width = pct + "%";
+    bar.style.background = state.examSecLeft <= 5 ? "#ef4444" : state.examSecLeft <= 15 ? "#f59e0b" : "#38bdf8";
+  }
+
+  function recordAndAdvanceExam(userInput) {
+    clearInterval(state.examTimerId);
+    const card = state.examCards[state.examIdx];
+    const used = state.examSecPerStation - Math.max(0, state.examSecLeft);
+    const grade = gradeSpelling(userInput, card);
+    state.examAnswers.push({ card, userInput, grade, secondsUsed: used });
+    progress.seen[card.id] = true;
+
+    if (state.examIdx + 1 < state.examCards.length) {
+      state.examIdx++;
+      state.currentImgIdx = 0;
+      renderCurrentCard();
+      startStationTimer();
+      $("spellInput").focus();
+    } else {
+      stopExam(true);
+    }
+  }
+
+  $("examNextStationBtn").addEventListener("click", () => {
+    if (!state.examActive) return;
+    recordAndAdvanceExam($("spellInput").value.trim());
+  });
+
+  $("examFinishNowBtn").addEventListener("click", () => {
+    if (!state.examActive) return;
+    if (!confirm("確定要現在提前交卷結算成績嗎？")) return;
+    // Record current station if user typed something
+    const curVal = $("spellInput").value.trim();
+    if (curVal || state.examAnswers.length === 0) {
+      const card = state.examCards[state.examIdx];
+      const used = state.examSecPerStation - Math.max(0, state.examSecLeft);
+      state.examAnswers.push({ card, userInput: curVal, grade: gradeSpelling(curVal, card), secondsUsed: used });
+    }
+    stopExam(true);
+  });
+
+  function stopExam(showReport) {
+    clearInterval(state.examTimerId);
+    state.examActive = false;
+    $("filterPanel").style.display = "block";
+    $("examBanner").classList.remove("active");
+    saveProgress();
+    renderJumpDropdown();
+    renderCurrentCard();
+    if (showReport) renderExamReport();
+  }
+
+  function renderExamReport() {
+    const items = state.examAnswers;
+    const total = items.length;
+    const correctCnt = items.filter(x => x.grade.status === "correct").length;
+    const nearCnt = items.filter(x => x.grade.status === "near").length;
+    const scorePct = total ? Math.round((correctCnt / total) * 100) : 0;
+
+    $("examReportTitle").textContent = `🏁 跑台測驗結算：${correctCnt} / ${total} 題全對（${scorePct}%）`;
+    const rowsHtml = items.map((x, idx) => {
+      const c = x.card;
+      const st = x.grade.status;
+      const statusBadge = st === "correct"
+        ? `<span class="badge badge-mastered">✅ 全對</span>`
+        : st === "near"
+        ? `<span class="badge" style="background:var(--warn-soft);color:var(--warn);">⚠️ 拼字微瑕</span>`
+        : `<span class="badge badge-wrong">❌ ${st === "empty" ? "未作答" : "答錯"}</span>`;
+      const thumb = (c.imgs && c.imgs[0]) ? c.imgs[0] : "";
+      return `
+        <div class="row-card" style="margin-bottom:10px;">
+          <div class="row-thumb" data-jump-report="${escapeHtml(c.id)}">
+            <img src="${escapeHtml(thumb)}" alt="">
+          </div>
+          <div class="row-content">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
+              <strong>第 ${idx + 1} 站</strong>
+              ${statusBadge}
+              <span class="badge badge-exam">${escapeHtml(c.examLabel)} Q${String(c.qNum).padStart(2, "0")}</span>
+              <span style="font-size:0.8rem;color:var(--text-light);">耗時 ${x.secondsUsed}s</span>
+            </div>
+            <div style="font-weight:800;">標準答案：${escapeHtml(c.ans)} <span style="color:var(--primary);">(${escapeHtml(c.zh)})</span></div>
+            <div style="font-size:0.86rem;color:var(--text-muted);">你的作答：<strong>${escapeHtml(x.userInput || "（空白）")}</strong></div>
+            ${c.dispute ? `<div style="font-size:0.82rem;color:var(--dispute-text);background:var(--dispute-bg);padding:4px 8px;border-radius:6px;margin-top:6px;">⚖️ ${escapeHtml(c.dispute)}</div>` : ""}
+            <div style="margin-top:6px;">
+              <button class="btn btn-sm" data-jump-report="${escapeHtml(c.id)}">👉 檢視本題完整詳解</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("examReportBody").innerHTML = `
+      <div class="kpi-grid" style="margin-bottom:16px;">
+        <div class="kpi-card"><div class="kpi-num">${scorePct}%</div><div class="kpi-label">正確率</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:var(--success);">${correctCnt}</div><div class="kpi-label">完全正確</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:var(--warn);">${nearCnt}</div><div class="kpi-label">拼字接近</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:var(--danger);">${total - correctCnt - nearCnt}</div><div class="kpi-label">答錯 / 空白</div></div>
+      </div>
+      ${rowsHtml}
+    `;
+    $("examReportModal").classList.add("open");
+  }
+
+  $("examReportBody").addEventListener("click", e => {
+    const el = e.target.closest("[data-jump-report]");
+    if (!el) return;
+    $("examReportModal").classList.remove("open");
+    jumpToCardById(el.dataset.jumpReport);
+  });
+
+  $("addAllMissedToWrongBtn").addEventListener("click", () => {
+    let added = 0;
+    state.examAnswers.forEach(x => {
+      if (x.grade.status !== "correct") {
+        progress.wrong[x.card.id] = true;
+        delete progress.mastered[x.card.id];
+        added++;
+      }
+    });
+    saveProgress();
+    showToast(`已將 ${added} 題未全對題目加入錯題本！`);
+  });
+
+  $("closeExamReportBtn").addEventListener("click", () => $("examReportModal").classList.remove("open"));
+  $("finishExamReportBtn").addEventListener("click", () => $("examReportModal").classList.remove("open"));
+
+  // Fullscreen Lightbox Magnifier
+  function openLightbox(imgs, idx, title) {
+    if (!imgs || !imgs.length) return;
+    state.lbOpen = true;
+    state.lbImgs = imgs;
+    state.lbIdx = idx || 0;
+    state.lbScale = 1;
+    state.lbX = 0;
+    state.lbY = 0;
+    $("lbTitle").textContent = title || "圖片放大鏡（滾輪縮放、拖曳平移）";
+    renderLightboxView();
+    $("lightbox").classList.add("open");
+  }
+
+  function renderLightboxView() {
+    $("lbImg").src = state.lbImgs[state.lbIdx] || "";
+    updateLightboxTransform();
+    $("lbViewBtns").innerHTML = state.lbImgs.length > 1
+      ? state.lbImgs.map((p, i) => `<button class="lb-btn ${i === state.lbIdx ? "active" : ""}" data-lbview="${i}">視角 ${i + 1}</button>`).join("")
+      : "";
+  }
+
+  function updateLightboxTransform() {
+    $("lbImg").style.transform = `translate(${state.lbX}px, ${state.lbY}px) scale(${state.lbScale})`;
+    $("lbZoomLevel").textContent = Math.round(state.lbScale * 100) + "%";
+  }
+
+  function closeLightbox() {
+    state.lbOpen = false;
+    $("lightbox").classList.remove("open");
+  }
+
+  $("openLightboxBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    const c = getCurrentCard();
+    if (c) openLightbox(c.imgs, state.currentImgIdx, `${c.examLabel} Q${String(c.qNum).padStart(2, "0")} - 放大細看`);
+  });
+  $("stageViewport").addEventListener("click", () => {
+    const c = getCurrentCard();
+    if (c) openLightbox(c.imgs, state.currentImgIdx, `${c.examLabel} Q${String(c.qNum).padStart(2, "0")} - 放大細看`);
+  });
+  $("lbClose").addEventListener("click", closeLightbox);
+  $("lbZoomIn").addEventListener("click", () => { state.lbScale = Math.min(4.5, state.lbScale + 0.4); updateLightboxTransform(); });
+  $("lbZoomOut").addEventListener("click", () => {
+    state.lbScale = Math.max(0.6, state.lbScale - 0.4);
+    if (state.lbScale <= 1) { state.lbX = 0; state.lbY = 0; }
+    updateLightboxTransform();
+  });
+  $("lbZoomReset").addEventListener("click", () => { state.lbScale = 1; state.lbX = 0; state.lbY = 0; updateLightboxTransform(); });
+  $("lbViewBtns").addEventListener("click", e => {
+    const btn = e.target.closest("[data-lbview]");
+    if (!btn) return;
+    state.lbIdx = Number(btn.dataset.lbview) || 0;
+    state.lbScale = 1; state.lbX = 0; state.lbY = 0;
+    renderLightboxView();
+  });
+
+  $("lbStage").addEventListener("wheel", e => {
+    if (!state.lbOpen) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    state.lbScale = Math.min(4.5, Math.max(0.6, state.lbScale + delta));
+    if (state.lbScale <= 1) { state.lbX = 0; state.lbY = 0; }
+    updateLightboxTransform();
+  }, { passive: false });
+
+  $("lbStage").addEventListener("mousedown", e => {
+    if (e.target.closest("button")) return;
+    state.lbDragging = true;
+    state.lbDragStartX = e.clientX - state.lbX;
+    state.lbDragStartY = e.clientY - state.lbY;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!state.lbDragging) return;
+    state.lbX = e.clientX - state.lbDragStartX;
+    state.lbY = e.clientY - state.lbDragStartY;
+    updateLightboxTransform();
+  });
+  window.addEventListener("mouseup", () => { state.lbDragging = false; });
+  $("lbStage").addEventListener("dblclick", () => {
+    if (state.lbScale > 1.2) { state.lbScale = 1; state.lbX = 0; state.lbY = 0; }
+    else { state.lbScale = 2.2; }
+    updateLightboxTransform();
+  });
+
+  // Global Keyboard Shortcuts
+  document.addEventListener("keydown", e => {
+    if (state.lbOpen) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "+" || e.key === "=") { state.lbScale = Math.min(4.5, state.lbScale + 0.4); updateLightboxTransform(); }
+      if (e.key === "-") { state.lbScale = Math.max(0.6, state.lbScale - 0.4); updateLightboxTransform(); }
+      return;
+    }
+    const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (!$("tab-study").classList.contains("active")) return;
+
+    if (e.key === "ArrowLeft") { e.preventDefault(); goPrev(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); goNext(); }
+    else if (e.key === "z" || e.key === "Z") {
+      const c = getCurrentCard();
+      if (c) openLightbox(c.imgs, state.currentImgIdx, `${c.examLabel} Q${String(c.qNum).padStart(2, "0")} - 放大細看`);
+    } else if (/^[1-9]$/.test(e.key)) {
+      const c = getCurrentCard();
+      const idx = Number(e.key) - 1;
+      if (c && c.imgs && idx < c.imgs.length) {
+        state.currentImgIdx = idx;
+        renderStageImage(c.imgs, idx);
+      }
+    }
+  });
+
+  // =========================================================
+  // TAB 2: MUST KNOW
+  // =========================================================
+  function populateSelect(el, items, allLabel) {
+    el.innerHTML = `<option value="all">${allLabel}</option>` +
+      items.map(it => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.label)}</option>`).join("");
+  }
+
+  function renderMustKnow() {
+    const tier = $("mustTierFilter").value;
+    const reg = $("mustRegionFilter").value;
+    const kw = $("mustSearchInput").value.trim().toLowerCase();
+
+    const list = MUST_KNOW.filter(m => {
+      if (tier !== "all" && m.tier !== tier) return false;
+      if (reg !== "all" && m.region !== reg) return false;
+      if (kw) {
+        const hay = `${m.en} ${m.zh} ${m.cue} ${m.trap} ${m.examLabel} ${m.regionLabel}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    if (!list.length) {
+      $("mustGrid").innerHTML = `<div class="panel empty-state" style="grid-column:1/-1;">查無符合條件的必考條目</div>`;
+      return;
+    }
+
+    $("mustGrid").innerHTML = list.map(m => `
+      <div class="info-card">
+        <div class="info-card-img" data-jump-card="${escapeHtml(m.cardId)}">
+          <img src="${escapeHtml(m.img || "")}" alt="${escapeHtml(m.en)}">
+          <span class="tier-badge tier-${escapeHtml(m.tier || "A")}">${escapeHtml(m.tier || "A")} 級</span>
+        </div>
+        <div class="info-card-body">
+          <div class="badge-row">
+            <span class="badge badge-exam">${escapeHtml(m.examLabel)} Q${String(m.qNum).padStart(2, "0")}</span>
+            <span class="badge badge-region">${escapeHtml(m.regionLabel)}</span>
+          </div>
+          <div class="info-card-title">${escapeHtml(m.en)}</div>
+          <div class="info-card-sub">${escapeHtml(m.zh)} · <span style="font-size:0.8rem;color:var(--text-light);">${escapeHtml(m.freq || "")}</span></div>
+          <div class="info-card-note">🎯 <strong>秒認錨點：</strong>${escapeHtml(m.cue || "")}</div>
+          <div class="info-card-trap">💣 <strong>扣分地雷：</strong>${escapeHtml(m.trap || "")}</div>
+          <div style="margin-top:auto;padding-top:6px;">
+            <button class="btn btn-soft-primary btn-sm" style="width:100%;" data-jump-card="${escapeHtml(m.cardId)}">👉 前往該題完整詳解</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  $("mustGrid").addEventListener("click", e => {
+    const el = e.target.closest("[data-jump-card]");
+    if (el) jumpToCardById(el.dataset.jumpCard);
+  });
+  $("mustTierFilter").addEventListener("change", renderMustKnow);
+  $("mustRegionFilter").addEventListener("change", renderMustKnow);
+  $("mustSearchInput").addEventListener("input", renderMustKnow);
+
+  // =========================================================
+  // TAB 3: PK GROUPS
+  // =========================================================
+  function renderPkGroups() {
+    const reg = $("pkRegionFilter").value;
+    const kw = $("pkSearchInput").value.trim().toLowerCase();
+
+    const list = PK_GROUPS.filter(g => {
+      if (reg !== "all" && g.region !== reg) return false;
+      if (kw) {
+        const itemText = (g.items || []).map(i => `${i.label} ${i.en} ${i.zh} ${i.clue}`).join(" ");
+        const hay = `${g.title} ${g.summary} ${g.regionLabel} ${itemText}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    if (!list.length) {
+      $("pkList").innerHTML = `<div class="panel empty-state">查無符合條件的 PK 組合</div>`;
+      return;
+    }
+
+    $("pkList").innerHTML = list.map(g => `
+      <div class="pk-group">
+        <div class="badge-row" style="margin-bottom:6px;">
+          <span class="badge badge-region">${escapeHtml(g.regionLabel)}</span>
+          <span class="badge badge-qnum">${(g.items || []).length} 組對照</span>
+        </div>
+        <h3 style="margin-bottom:6px;">⚔️ ${escapeHtml(g.title)}</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);">${escapeHtml(g.summary || "")}</p>
+        <div class="pk-items-grid">
+          ${(g.items || []).map(it => `
+            <div class="pk-item">
+              <div class="pk-item-img" data-jump-card="${escapeHtml(it.cardId)}">
+                <img src="${escapeHtml(it.img || "")}" alt="${escapeHtml(it.en)}">
+              </div>
+              <div class="pk-item-body">
+                <div><span class="badge badge-exam">${escapeHtml(it.examLabel)} Q${String(it.qNum).padStart(2, "0")}</span></div>
+                <div style="font-weight:800;font-size:0.96rem;">${escapeHtml(it.en)}</div>
+                <div style="color:var(--primary);font-weight:700;font-size:0.88rem;">${escapeHtml(it.zh)}</div>
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(it.clue || "")}</div>
+                <div style="margin-top:auto;padding-top:8px;">
+                  <button class="btn btn-sm" style="width:100%;" data-jump-card="${escapeHtml(it.cardId)}">👉 查看原題大圖</button>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  $("pkList").addEventListener("click", e => {
+    const el = e.target.closest("[data-jump-card]");
+    if (el) jumpToCardById(el.dataset.jumpCard);
+  });
+  $("pkRegionFilter").addEventListener("change", renderPkGroups);
+  $("pkSearchInput").addEventListener("input", renderPkGroups);
+
+  // =========================================================
+  // TAB 4: DISPUTE RULES
+  // =========================================================
+  function renderDisputeRules() {
+    const kw = $("disputeSearchInput").value.trim().toLowerCase();
+    const ex = $("disputeExamFilter").value;
+    const reg = $("disputeRegionFilter").value;
+    const beSpec = $("disputeBeSpecificOnly").checked;
+
+    const list = DISPUTE_RULES.filter(d => {
+      if (ex !== "all" && d.examId !== ex) return false;
+      if (reg !== "all" && d.region !== reg) return false;
+      if (beSpec && !d.beSpecific) return false;
+      if (kw) {
+        const hay = `${d.ans} ${d.zh} ${d.dispute} ${d.warn} ${d.examLabel} ${d.regionLabel} Q${d.qNum}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    $("disputeCountInfo").textContent = `顯示 ${list.length} / ${DISPUTE_RULES.length} 筆爭議給分規則`;
+
+    if (!list.length) {
+      $("disputeList").innerHTML = `<div class="panel empty-state">查無符合條件的爭議規則</div>`;
+      return;
+    }
+
+    $("disputeList").innerHTML = list.map(d => `
+      <div class="row-card">
+        <div class="row-thumb" data-jump-card="${escapeHtml(d.cardId)}">
+          <img src="${escapeHtml(d.img || "")}" alt="${escapeHtml(d.ans)}">
+        </div>
+        <div class="row-content">
+          <div class="badge-row" style="margin-bottom:6px;">
+            <span class="badge badge-exam">${escapeHtml(d.examLabel)} Q${String(d.qNum).padStart(2, "0")}</span>
+            <span class="badge badge-region">${escapeHtml(d.regionLabel)}</span>
+            ${d.beSpecific ? `<span class="badge badge-dispute">⚡ Be Specific 必寫精確</span>` : ""}
+          </div>
+          <div style="font-weight:800;font-size:1.02rem;">${escapeHtml(d.ans)} <span style="color:var(--primary);font-weight:700;">(${escapeHtml(d.zh)})</span></div>
+          <div class="dispute-box" style="margin:8px 0;padding:8px 12px;">
+            <strong>⚖️ 給分規則：</strong>${escapeHtml(d.dispute)}
+          </div>
+          ${d.warn ? `<div style="font-size:0.86rem;color:var(--text-muted);margin-bottom:8px;">⚠️ ${escapeHtml(d.warn)}</div>` : ""}
+          <button class="btn btn-soft-primary btn-sm" data-jump-card="${escapeHtml(d.cardId)}">👉 跳轉此題看圖詳解</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  $("disputeList").addEventListener("click", e => {
+    const el = e.target.closest("[data-jump-card]");
+    if (el) jumpToCardById(el.dataset.jumpCard);
+  });
+  $("disputeSearchInput").addEventListener("input", renderDisputeRules);
+  $("disputeExamFilter").addEventListener("change", renderDisputeRules);
+  $("disputeRegionFilter").addEventListener("change", renderDisputeRules);
+  $("disputeBeSpecificOnly").addEventListener("change", renderDisputeRules);
+
+  // =========================================================
+  // TAB 5: GLOBAL SEARCH
+  // =========================================================
+  function renderGlobalSearch() {
+    const kw = $("globalSearchInput").value.trim().toLowerCase();
+    if (!kw) {
+      $("globalSearchInfo").textContent = `輸入關鍵字即可即時搜尋全部 ${CARDS.length} 題（中英文、縮寫、詳解、鄰居、爭議規則）。`;
+      $("globalSearchResults").innerHTML = "";
+      return;
+    }
+
+    const matches = CARDS.filter(c => {
+      const hay = [
+        c.id, c.examLabel, "q" + c.qNum, "q" + String(c.qNum).padStart(2, "0"),
+        c.regionLabel, c.ans, c.zh,
+        (c.accepts || []).join(" "),
+        (c.steps || []).join(" "),
+        (c.others || []).join(" "),
+        c.dispute || "", c.warn || ""
+      ].join(" ").toLowerCase();
+      return hay.includes(kw);
+    });
+
+    $("globalSearchInfo").textContent = `找到 ${matches.length} 筆符合「${$("globalSearchInput").value.trim()}」的題目`;
+    if (!matches.length) {
+      $("globalSearchResults").innerHTML = `<div class="panel empty-state">找不到符合的題目，試試較短的英文詞根或中文關鍵字。</div>`;
+      return;
+    }
+
+    $("globalSearchResults").innerHTML = matches.map(c => {
+      const thumb = (c.imgs && c.imgs[0]) ? c.imgs[0] : "";
+      const snippet = (c.steps && c.steps[0]) ? c.steps[0].slice(0, 120) + "..." : "";
+      return `
+        <div class="row-card">
+          <div class="row-thumb" data-jump-card="${escapeHtml(c.id)}">
+            <img src="${escapeHtml(thumb)}" alt="">
+          </div>
+          <div class="row-content">
+            <div class="badge-row" style="margin-bottom:4px;">
+              <span class="badge badge-exam">${escapeHtml(c.examLabel)} Q${String(c.qNum).padStart(2, "0")}</span>
+              <span class="badge badge-region">${escapeHtml(c.regionLabel)}</span>
+              ${c.dispute ? `<span class="badge badge-dispute">⚖️ 有爭議規則</span>` : ""}
+            </div>
+            <div style="font-weight:800;font-size:1.02rem;">${escapeHtml(c.ans)} <span style="color:var(--primary);">(${escapeHtml(c.zh)})</span></div>
+            <div style="font-size:0.86rem;color:var(--text-muted);margin:6px 0;">${escapeHtml(snippet)}</div>
+            <button class="btn btn-soft-primary btn-sm" data-jump-card="${escapeHtml(c.id)}">👉 開啟卡片</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  $("globalSearchInput").addEventListener("input", renderGlobalSearch);
+  $("clearGlobalSearchBtn").addEventListener("click", () => {
+    $("globalSearchInput").value = "";
+    renderGlobalSearch();
+  });
+  $("globalSearchResults").addEventListener("click", e => {
+    const el = e.target.closest("[data-jump-card]");
+    if (el) jumpToCardById(el.dataset.jumpCard);
+  });
+
+  // =========================================================
+  // TAB 6: STATS & JSON SYNC
+  // =========================================================
+  function renderStats() {
+    const total = CARDS.length;
+    const seenCnt = CARDS.filter(c => progress.seen[c.id]).length;
+    const masterCnt = CARDS.filter(c => progress.mastered[c.id]).length;
+    const wrongCnt = CARDS.filter(c => progress.wrong[c.id]).length;
+    const starCnt = CARDS.filter(c => progress.starred[c.id]).length;
+
+    $("statsKpiGrid").innerHTML = `
+      <div class="kpi-card"><div class="kpi-num">${total}</div><div class="kpi-label">總題庫數</div></div>
+      <div class="kpi-card"><div class="kpi-num">${seenCnt}</div><div class="kpi-label">已看過題數</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:var(--success);">${masterCnt}</div><div class="kpi-label">已熟練 (${total ? Math.round(masterCnt / total * 100) : 0}%)</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:var(--danger);">${wrongCnt}</div><div class="kpi-label">錯題本待修</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:var(--warn);">${starCnt}</div><div class="kpi-label">星號收藏</div></div>
+    `;
+
+    $("examProgressList").innerHTML = EXAMS.map(e => {
+      const subset = CARDS.filter(c => c.examId === e.id);
+      const done = subset.filter(c => progress.mastered[c.id]).length;
+      const pct = subset.length ? Math.round(done / subset.length * 100) : 0;
+      return `
+        <div class="progress-row">
+          <div class="progress-label">${escapeHtml(e.label)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div style="width:76px;text-align:right;font-weight:700;">${done}/${subset.length} (${pct}%)</div>
+        </div>
+      `;
+    }).join("");
+
+    $("regionProgressList").innerHTML = REGIONS.map(r => {
+      const subset = CARDS.filter(c => c.region === r.id);
+      const done = subset.filter(c => progress.mastered[c.id]).length;
+      const pct = subset.length ? Math.round(done / subset.length * 100) : 0;
+      return `
+        <div class="progress-row">
+          <div class="progress-label">${escapeHtml(r.label)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:var(--purple);"></div></div>
+          <div style="width:76px;text-align:right;font-weight:700;">${done}/${subset.length} (${pct}%)</div>
+        </div>
+      `;
+    }).join("");
+
+    $("syncJsonTextarea").value = JSON.stringify(progress, null, 2);
+  }
+
+  $("exportJsonFileBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const d = new Date().toISOString().slice(0, 10);
+    a.download = `kmu_anatomy_progress_${d}.json`;
+    a.click();
+    showToast("已下載進度備份檔！");
+  });
+
+  $("copyJsonBtn").addEventListener("click", () => {
+    const txt = JSON.stringify(progress);
+    $("syncJsonTextarea").value = JSON.stringify(progress, null, 2);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => showToast("已複製進度 JSON 到剪貼簿！"));
+    } else {
+      $("syncJsonTextarea").select();
+      document.execCommand("copy");
+      showToast("已複製進度 JSON！");
+    }
+  });
+
+  function applyImportedJson(rawText, mergeMode) {
+    try {
+      const obj = JSON.parse(rawText);
+      if (typeof obj !== "object" || !obj) throw new Error("格式不正確");
+      const keys = ["seen", "mastered", "wrong", "starred"];
+      if (mergeMode) {
+        keys.forEach(k => {
+          if (obj[k] && typeof obj[k] === "object") {
+            progress[k] = Object.assign({}, progress[k], obj[k]);
+          }
+        });
+      } else {
+        progress = {
+          seen: obj.seen || {},
+          mastered: obj.mastered || {},
+          wrong: obj.wrong || {},
+          starred: obj.starred || {},
+          updatedAt: new Date().toISOString()
+        };
+      }
+      saveProgress();
+      renderStats();
+      applyFilters(false);
+      showToast(mergeMode ? "已成功合併學習進度！" : "已成功覆蓋還原學習進度！");
+    } catch (e) {
+      alert("JSON 格式有誤，請確認內容完整：" + e.message);
+    }
+  }
+
+  $("importJsonFileInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      $("syncJsonTextarea").value = reader.result;
+      applyImportedJson(reader.result, true);
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+  $("importMergeBtn").addEventListener("click", () => applyImportedJson($("syncJsonTextarea").value, true));
+  $("importOverwriteBtn").addEventListener("click", () => {
+    if (confirm("覆蓋還原會取代本機現有的學習紀錄，確定繼續嗎？")) {
+      applyImportedJson($("syncJsonTextarea").value, false);
+    }
+  });
+  $("resetProgressBtn").addEventListener("click", () => {
+    if (!confirm("確定要清空本瀏覽器內的所有已看、熟練、錯題本與收藏紀錄嗎？此動作無法復原。")) return;
+    progress = { seen: {}, mastered: {}, wrong: {}, starred: {}, updatedAt: null };
+    saveProgress();
+    renderStats();
+    applyFilters(true);
+    showToast("已清空所有學習紀錄");
+  });
+
+  // =========================================================
+  // INITIALIZE
+  // =========================================================
+  populateSelect($("mustRegionFilter"), REGIONS, "全部分區");
+  populateSelect($("pkRegionFilter"), REGIONS, "全部分區");
+  populateSelect($("disputeExamFilter"), EXAMS, "全部考次");
+  populateSelect($("disputeRegionFilter"), REGIONS, "全部分區");
+
+  updateStatusCounts();
+  renderFilterChips();
+  applyFilters(true);
+  renderMustKnow();
+  renderPkGroups();
+  renderDisputeRules();
+})();
+</script>
+</body>
+</html>
