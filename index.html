@@ -1158,6 +1158,51 @@ body.safe-mode .row-thumb::after {
   font-weight: 700;
   pointer-events: none;
 }
+.filter-quick-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.no-photo-box {
+  display: none;
+  padding: 32px 22px;
+  text-align: center;
+  color: #e2e8f0;
+  max-width: 440px;
+}
+.no-photo-box .no-photo-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+.no-photo-box .no-photo-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.no-photo-box .no-photo-desc {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+.no-thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+body.safe-mode .is-no-thumb::after {
+  display: none !important;
+  content: none !important;
+}
 
 </style>
 </head>
@@ -1206,7 +1251,12 @@ body.safe-mode .row-thumb::after {
         <div class="filter-row">
           <div class="filter-label">年份考次</div>
           <div class="chip-group" id="examChips"></div>
-          <button class="btn btn-sm" id="examAllBtn">全選</button>
+          <div class="filter-quick-btns">
+            <button class="btn btn-sm" id="examAllBtn">全選</button>
+            <button class="btn btn-sm" id="examMidBtn">全部期中</button>
+            <button class="btn btn-sm" id="examFinalBtn">全部期末</button>
+            <button class="btn btn-sm" id="examMockBtn">模擬考</button>
+          </div>
         </div>
         <div class="filter-row">
           <div class="filter-label">解剖分區</div>
@@ -1297,6 +1347,11 @@ body.safe-mode .row-thumb::after {
               <div style="font-size:0.82rem;margin-top:8px;opacity:0.9;">
                 請確認 <strong>index.html</strong> 與 <strong>data/</strong> 已解壓放進與 <strong>images/</strong> 同一層的資料夾內。
               </div>
+            </div>
+            <div class="no-photo-box" id="noPhotoBox">
+              <div class="no-photo-icon">📝</div>
+              <div class="no-photo-title">本題原考卷未附現場照片</div>
+              <div class="no-photo-desc">此題為純文字地標推導題，請直接點選右側「顯示答案與看圖詳解」依 3 步驟解剖相對位置記憶。</div>
             </div>
             <div class="photo-veil" id="photoVeil">
               <div class="photo-veil-icon">🙈</div>
@@ -1524,14 +1579,23 @@ body.safe-mode .row-thumb::after {
 <div class="toast" id="toast"></div>
 
 <!-- =========================================================
-     題庫資料掛載區（未來新增 M110 / M111 / M112 只要多加一行）
+     題庫資料掛載區（已掛載 M106～M112；未來新增考次只要在下方多加一行）
      ========================================================= -->
 <script>window.ANATOMY_CARDS = [];</script>
 <script src="data/m106_mid.js"></script>
 <script src="data/m106_final.js"></script>
-<!-- 範例：未來新增考次時，把 .js 放進 data/ 資料夾並在這裡加一行：
+<script src="data/m107_mid.js"></script>
+<script src="data/m107_final.js"></script>
+<script src="data/m110_mock.js"></script>
 <script src="data/m110_mid.js"></script>
+<script src="data/m110_final.js"></script>
 <script src="data/m111_mid.js"></script>
+<script src="data/m111_final.js"></script>
+<script src="data/m112_mid.js"></script>
+<script src="data/m112_final.js"></script>
+<!-- 範例：未來新增考次時，把 .js 放進 data/ 資料夾並在這裡加一行（務必放在 anatomy_extras.js 上方）：
+<script src="data/m113_mid.js"></script>
+<script src="data/m113_final.js"></script>
 -->
 <script src="data/anatomy_extras.js"></script>
 
@@ -1788,7 +1852,9 @@ body.safe-mode .row-thumb::after {
   function syncPhotoVisibilityUI() {
     document.body.classList.toggle("safe-mode", state.safeMode);
     const stageCard = $("stageCard");
-    const hidden = !isCurrentPhotoVisible();
+    const cur = getCurrentCard();
+    const hasPhotos = !cur || (Array.isArray(cur.imgs) && cur.imgs.length > 0);
+    const hidden = hasPhotos && !isCurrentPhotoVisible();
     if (stageCard) stageCard.classList.toggle("photo-hidden", hidden);
     const toggleBtn = $("safeModeToggle");
     if (toggleBtn) {
@@ -1936,6 +2002,25 @@ body.safe-mode .row-thumb::after {
     renderFilterChips();
     applyFilters(true);
   });
+  function selectExamsByPredicate(pred, emptyMsg) {
+    const matched = EXAMS.filter(pred).map(e => e.id);
+    if (!matched.length) {
+      showToast(emptyMsg);
+      return;
+    }
+    state.selectedExams = new Set(matched);
+    renderFilterChips();
+    applyFilters(true);
+  }
+  $("examMidBtn").addEventListener("click", () => {
+    selectExamsByPredicate(e => /_mid$/i.test(e.id) || (e.label || "").includes("期中"), "目前題庫中沒有期中跑台考次");
+  });
+  $("examFinalBtn").addEventListener("click", () => {
+    selectExamsByPredicate(e => /_final$/i.test(e.id) || (e.label || "").includes("期末"), "目前題庫中沒有期末跑台考次");
+  });
+  $("examMockBtn").addEventListener("click", () => {
+    selectExamsByPredicate(e => /_mock$/i.test(e.id) || (e.label || "").includes("模擬"), "目前題庫中沒有模擬跑台考次");
+  });
   $("regionAllBtn").addEventListener("click", () => {
     state.selectedRegions = new Set(REGIONS.map(r => r.id));
     renderFilterChips();
@@ -2061,7 +2146,7 @@ body.safe-mode .row-thumb::after {
           <h3>⚠️ 尚未載入題庫檔（data/*.js）</h3>
           <p style="margin:10px 0 14px;line-height:1.8;">
             網頁目前只讀到 <code>index.html</code>，找不到同層的 <code>data/</code> 資料夾。<br>
-            請確認 <code>data/m106_mid.js</code>、<code>data/m106_final.js</code>、<code>data/anatomy_extras.js</code> 已與 <code>index.html</code>、<code>images/</code> 放在同一層並推送到 GitHub。
+            請確認 <code>data/m106_mid.js</code>～<code>data/m112_final.js</code> 與 <code>data/anatomy_extras.js</code> 已與 <code>index.html</code>、<code>images/</code> 放在同一層並推送到 GitHub。
           </p>
         `;
       } else {
@@ -2194,8 +2279,30 @@ body.safe-mode .row-thumb::after {
   function renderStageImage(imgs, imgIdx) {
     const imgEl = $("stageImg");
     const errBox = $("imgErrorBox");
+    const noPhotoBox = $("noPhotoBox");
+    const hideBtn = $("hideOnePhotoBtn");
+    const zoomBtn = $("openLightboxBtn");
     const path = imgs[imgIdx] || "";
 
+    if (!imgs.length || !path) {
+      imgEl.onerror = null;
+      imgEl.removeAttribute("src");
+      imgEl.style.display = "none";
+      errBox.style.display = "none";
+      if (noPhotoBox) noPhotoBox.style.display = "block";
+      if (hideBtn) hideBtn.style.display = "none";
+      if (zoomBtn) zoomBtn.style.display = "none";
+      $("viewIndicator").textContent = "無現場照";
+      $("imgFilenameLabel").textContent = "純文字地標推導";
+      $("viewBtns").innerHTML = "";
+      $("thumbStrip").style.display = "none";
+      $("thumbStrip").innerHTML = "";
+      return;
+    }
+
+    if (noPhotoBox) noPhotoBox.style.display = "none";
+    if (hideBtn) hideBtn.style.display = "";
+    if (zoomBtn) zoomBtn.style.display = "";
     imgEl.style.display = "block";
     errBox.style.display = "none";
     imgEl.onerror = () => {
@@ -2545,8 +2652,8 @@ body.safe-mode .row-thumb::after {
       const thumb = (c.imgs && c.imgs[0]) ? c.imgs[0] : "";
       return `
         <div class="row-card" style="margin-bottom:10px;">
-          <div class="row-thumb" data-jump-report="${escapeHtml(c.id)}">
-            <img src="${escapeHtml(thumb)}" alt="">
+          <div class="row-thumb ${thumb ? "" : "is-no-thumb"}" data-jump-report="${escapeHtml(c.id)}">
+            ${thumb ? `<img src="${escapeHtml(thumb)}" alt="">` : `<div class="no-thumb">📝<br>無現場照</div>`}
           </div>
           <div class="row-content">
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
@@ -2766,8 +2873,8 @@ body.safe-mode .row-thumb::after {
 
     $("mustGrid").innerHTML = list.map(m => `
       <div class="info-card">
-        <div class="info-card-img" data-jump-card="${escapeHtml(m.cardId)}">
-          <img src="${escapeHtml(m.img || "")}" alt="${escapeHtml(m.en)}">
+        <div class="info-card-img ${m.img ? "" : "is-no-thumb"}" data-jump-card="${escapeHtml(m.cardId)}">
+          ${m.img ? `<img src="${escapeHtml(m.img)}" alt="${escapeHtml(m.en)}">` : `<div class="no-thumb">📝 本題無現場照</div>`}
           <span class="tier-badge tier-${escapeHtml(m.tier || "A")}">${escapeHtml(m.tier || "A")} 級</span>
         </div>
         <div class="info-card-body">
@@ -2828,8 +2935,8 @@ body.safe-mode .row-thumb::after {
         <div class="pk-items-grid">
           ${(g.items || []).map(it => `
             <div class="pk-item">
-              <div class="pk-item-img" data-jump-card="${escapeHtml(it.cardId)}">
-                <img src="${escapeHtml(it.img || "")}" alt="${escapeHtml(it.en)}">
+              <div class="pk-item-img ${it.img ? "" : "is-no-thumb"}" data-jump-card="${escapeHtml(it.cardId)}">
+                ${it.img ? `<img src="${escapeHtml(it.img)}" alt="${escapeHtml(it.en)}">` : `<div class="no-thumb">📝 本題無現場照</div>`}
               </div>
               <div class="pk-item-body">
                 <div><span class="badge badge-exam">${escapeHtml(it.examLabel)} Q${String(it.qNum).padStart(2, "0")}</span></div>
@@ -2883,8 +2990,8 @@ body.safe-mode .row-thumb::after {
 
     $("disputeList").innerHTML = list.map(d => `
       <div class="row-card">
-        <div class="row-thumb" data-jump-card="${escapeHtml(d.cardId)}">
-          <img src="${escapeHtml(d.img || "")}" alt="${escapeHtml(d.ans)}">
+        <div class="row-thumb ${d.img ? "" : "is-no-thumb"}" data-jump-card="${escapeHtml(d.cardId)}">
+          ${d.img ? `<img src="${escapeHtml(d.img)}" alt="${escapeHtml(d.ans)}">` : `<div class="no-thumb">📝<br>無現場照</div>`}
         </div>
         <div class="row-content">
           <div class="badge-row" style="margin-bottom:6px;">
@@ -2946,8 +3053,8 @@ body.safe-mode .row-thumb::after {
       const snippet = (c.steps && c.steps[0]) ? c.steps[0].slice(0, 120) + "..." : "";
       return `
         <div class="row-card">
-          <div class="row-thumb" data-jump-card="${escapeHtml(c.id)}">
-            <img src="${escapeHtml(thumb)}" alt="">
+          <div class="row-thumb ${thumb ? "" : "is-no-thumb"}" data-jump-card="${escapeHtml(c.id)}">
+            ${thumb ? `<img src="${escapeHtml(thumb)}" alt="">` : `<div class="no-thumb">📝<br>無現場照</div>`}
           </div>
           <div class="row-content">
             <div class="badge-row" style="margin-bottom:4px;">

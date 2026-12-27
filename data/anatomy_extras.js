@@ -1,2031 +1,814 @@
-// Auto-generated Gross Anatomy Extras (Stats, Must-Know, Dispute Rules, PK Groups)
+// FILENAME: anatomy_extras.js
+// 動態彙整腳本：自動掃描已載入的所有 window.ANATOMY_CARDS（含 M106 / M107 / M110 / M111 及未來新增考次）
+// 自動產生 window.MUST_KNOW、window.DISPUTE_RULES、window.PK_GROUPS，無需手動維護靜態索引。
+(function () {
+  "use strict";
 
-window.EXAM_STATS = {
-  "totalCards": 100,
-  "verifiedByImage": 100,
-  "withDispute": 87,
-  "exams": [
-    {
-      "examId": "m106_mid",
-      "examLabel": "M106 期中跑台",
-      "count": 50
-    },
-    {
-      "examId": "m106_final",
-      "examLabel": "M106 期末跑台",
-      "count": 50
+  var cards = Array.isArray(window.ANATOMY_CARDS) ? window.ANATOMY_CARDS : [];
+
+  var REGION_ORDER = {
+    head_neck: 1,
+    thorax: 2,
+    abdomen: 3,
+    pelvis: 4,
+    back_ul: 5,
+    ll: 6,
+    neuro: 7
+  };
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function cleanText(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function stripStepHeader(s) {
+    return cleanText(s).replace(/^【[^】]+】\s*/, "");
+  }
+
+  function truncate(s, maxLen) {
+    var t = cleanText(s);
+    if (t.length <= maxLen) return t;
+    var cut = t.slice(0, maxLen);
+    var lastStop = Math.max(cut.lastIndexOf("。"), cut.lastIndexOf("；"), cut.lastIndexOf("！"));
+    if (lastStop >= Math.floor(maxLen * 0.55)) {
+      return cut.slice(0, lastStop + 1);
     }
-  ],
-  "regions": [
-    {
-      "region": "head_neck",
-      "regionLabel": "頭頸部",
-      "count": 31
-    },
-    {
-      "region": "thorax",
-      "regionLabel": "胸腔",
-      "count": 12
-    },
-    {
-      "region": "abdomen",
-      "regionLabel": "腹腔",
-      "count": 11
-    },
-    {
-      "region": "pelvis",
-      "regionLabel": "骨盆與會陰",
-      "count": 9
-    },
-    {
-      "region": "back_ul",
-      "regionLabel": "背部與上肢",
-      "count": 15
-    },
-    {
-      "region": "ll",
-      "regionLabel": "下肢",
-      "count": 16
-    },
-    {
-      "region": "neuro",
-      "regionLabel": "神經與腦部",
-      "count": 6
+    return cut.replace(/[，、：；\s]+$/, "") + "…";
+  }
+
+  function firstImg(c) {
+    return (c && Array.isArray(c.imgs) && c.imgs.length) ? c.imgs[0] : "";
+  }
+
+  function hasBeSpecificFlag(c) {
+    var hay = (c.dispute || "") + " " + (c.warn || "") + " " + ((c.steps || []).join(" "));
+    return /be\s+specific/i.test(hay);
+  }
+
+  function hasStrictRuleFlag(c) {
+    var d = c.dispute || "";
+    return /be\s+specific/i.test(d) ||
+      /只寫.{0,24}(扣|不給|0\s*分|零分|全錯|半對|無法拿分|不能拿分)|不可只寫|必須寫出|務必寫出/.test(d);
+  }
+
+  // 將同一解剖構造的不同寫法（大小寫、muscle/m.、側別、常見同義名）正規化以便跨屆統計頻率
+  function normalizeStructureKey(ans) {
+    var s = String(ans || "").toLowerCase().trim();
+    s = s.replace(/\s*\([^)]*\)\s*/g, " ");
+    s = s.split("/")[0].trim();
+    s = s.replace(/['’]/g, "");
+    s = s.replace(/\b(left|right|lt|rt)\b/g, " ");
+    s = s.replace(/\bpost\.\b/g, "posterior");
+    s = s.replace(/\bant\.\b/g, "anterior");
+    s = s.replace(/\binf\.\b/g, "inferior");
+    s = s.replace(/\bsup\.\b/g, "superior");
+    s = s.replace(/\bmed\.\b/g, "medial");
+    s = s.replace(/\blat\.\b/g, "lateral");
+    s = s.replace(/\bm\./g, "muscle");
+    s = s.replace(/\bn\./g, "nerve");
+    s = s.replace(/\ba\./g, "artery");
+    s = s.replace(/\bv\./g, "vein");
+    s = s.replace(/\blig\./g, "ligament");
+    s = s.replace(/\bperoneal\b/g, "fibular");
+    s = s.replace(/\babducens\b/g, "abducent");
+    s = s.replace(/\blumbricalis\b/g, "lumbrical");
+    s = s.replace(/\bspinal accessory nerve\b/g, "accessory nerve");
+    s = s.replace(/\blateral cutaneous nerve of thigh\b/g, "lateral femoral cutaneous nerve");
+    s = s.replace(/\bhamstring part of adductor magnus\b/g, "adductor magnus hamstring part");
+    s = s.replace(/\bposterior belly of digastric\b/g, "digastric posterior belly");
+    s = s.replace(/\banterior belly of digastric\b/g, "digastric anterior belly");
+    s = s.replace(/[^a-z0-9]+/g, " ").trim();
+    // 移除結尾選擇性的 muscle 字樣，避免 "Mylohyoid" 與 "Mylohyoid muscle" 分裂
+    s = s.replace(/\s+muscle$/g, "").trim();
+    return s;
+  }
+
+  function groupKeyForCard(c) {
+    var nk = normalizeStructureKey(c.ans);
+    // 手部與足部的骨間肌、蚓狀肌同名但部位不同，依分區區隔
+    if (/\b(interosseous|lumbrical)\b/.test(nk)) {
+      return (c.region || "other") + "::" + nk;
     }
-  ]
-};
-
-window.MUST_KNOW = [
-  {
-    "cardId": "m106_mid_q01",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 1,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期中・零容忍陷阱",
-    "en": "Buccal branch of facial nerve",
-    "zh": "面神經頰支",
-    "img": "images/m106_mid_q01_1.jpg",
-    "cue": "腮腺前緣水平走向嘴角，貼著咬肌表面與腮腺管伴行。",
-    "trap": "寫成 Buccal n.（V3 感覺支）直接全錯！必寫 Buccal branch。"
-  },
-  {
-    "cardId": "m106_mid_q03",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 3,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "tier": "S",
-    "freq": "M106 期中・Be Specific",
-    "en": "Anterior cusp of pulmonary valve",
-    "zh": "肺動脈瓣前瓣尖（前半月瓣）",
-    "img": "images/m106_mid_q03_1.jpg",
-    "cue": "心底最前方肺動脈幹切口最前側袋狀瓣膜（肺前、主後）。",
-    "trap": "只寫 pulmonary valve 僅半對，寫 pulmonary trunk 直接全錯！"
-  },
-  {
-    "cardId": "m106_mid_q05",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 5,
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "tier": "S",
-    "freq": "M106 期中・Be Specific",
-    "en": "Vestibulocochlear nerve",
-    "zh": "前庭耳蝸神經",
-    "img": "images/m106_mid_q05_1.jpg",
-    "cue": "後顱窩岩骨後壁最上方孔洞（內聽道）內偏後下方較粗神經。",
-    "trap": "寫孔洞名 internal acoustic meatus 或 Facial n. 皆全錯！"
-  },
-  {
-    "cardId": "m106_mid_q08",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 8,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期中・零容忍陷阱",
-    "en": "Internal laryngeal nerve",
-    "zh": "喉內神經",
-    "img": "images/m106_mid_q08_1.jpg",
-    "cue": "伴隨上喉動脈一頭鑽入甲狀舌骨膜內的白色實心神經。",
-    "trap": "只寫 sup. laryngeal n. 僅半對；寫成動脈 sup. laryngeal a. 全錯！"
-  },
-  {
-    "cardId": "m106_mid_q14",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 14,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "tier": "S",
-    "freq": "M106 期中・高失分題",
-    "en": "Lower subscapular nerve",
-    "zh": "下肩胛下神經",
-    "img": "images/m106_mid_q14_1.jpg",
-    "cue": "臂叢後索發出，位在胸背神經外側、斜入肩胛下肌下部至大圓肌。",
-    "trap": "漏寫 Lower 只拿半對；寫成 thoracodorsal n. 或 upper 皆全錯！"
-  },
-  {
-    "cardId": "m106_mid_q20",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 20,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "tier": "S",
-    "freq": "M106 期中・四胞胎陷阱",
-    "en": "Posterior interosseous artery",
-    "zh": "骨間後動脈",
-    "img": "images/m106_mid_q20_1.jpg",
-    "cue": "總骨間動脈分岔點處，立刻往深處鑽過骨間膜上緣進入背側。",
-    "trap": "寫成 common / ant. / recurrent interosseous a. 皆全錯！"
-  },
-  {
-    "cardId": "m106_mid_q22",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 22,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "tier": "S",
-    "freq": "M106 期中・Be Specific",
-    "en": "Rotatores breves",
-    "zh": "短迴旋肌",
-    "img": "images/m106_mid_q22_1.jpg",
-    "cue": "胸椎椎板溝最深貼骨處，僅跨 1 節脊椎斜向內上的極短肌束。",
-    "trap": "只寫 rotatores 僅半對；寫成外側提肋肌 levator costarum 全錯！"
-  },
-  {
-    "cardId": "m106_mid_q27",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 27,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "tier": "S",
-    "freq": "M106 期中・Be Specific",
-    "en": "Posterior cecal branch of ileocolic artery",
-    "zh": "迴結腸動脈盲腸後支（盲腸後動脈）",
-    "img": "images/m106_mid_q27_1.jpg",
-    "cue": "迴結腸動脈在迴盲交界分出，繞往盲腸背面（非入闌尾繫膜）。",
-    "trap": "只寫 ileocolic a. 僅半對；寫成 appendicular a. 直接全錯！"
-  },
-  {
-    "cardId": "m106_mid_q28",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 28,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "tier": "S",
-    "freq": "M106 期中・Be Specific",
-    "en": "White ramus communicans",
-    "zh": "白交通支",
-    "img": "images/m106_mid_q28_1.jpg",
-    "cue": "胸交感神經幹與肋間神經間成對短支中，較偏外側斜連肋間神經者。",
-    "trap": "寫成 intercostal n. 直接全錯！遇 Be Specific 必寫 White。"
-  },
-  {
-    "cardId": "m106_mid_q33",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 33,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "tier": "S",
-    "freq": "M106 期中・1mm 精準題",
-    "en": "Renal papilla",
-    "zh": "腎乳頭",
-    "img": "images/m106_mid_q33_1.jpg",
-    "cue": "腎臟冠狀剖面中，三角形腎錐體收斂伸入腎竇的尖端凸起。",
-    "trap": "寫承接在外的 minor calyx 僅半對；寫 renal pyramid 全錯！"
-  },
-  {
-    "cardId": "m106_mid_q34",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 34,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "tier": "S",
-    "freq": "M106 期中・右心室必考",
-    "en": "Moderator band",
-    "zh": "節制帶（隔緣肉柱）",
-    "img": "images/m106_mid_q34_1.jpg",
-    "cue": "右心室腔內凌空橫跨心室中膈與前乳頭肌基部之間的獨立肌肉橋。",
-    "trap": "寫成右旁垂直柱狀的 papillary muscle 直接全錯！"
-  },
-  {
-    "cardId": "m106_final_q01",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 1,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期末・Be Specific",
-    "en": "Inferior branch of oculomotor nerve",
-    "zh": "動眼神經下支",
-    "img": "images/m106_final_q01_1.jpg",
-    "cue": "游離眼眶標本眶尖向前延伸，貼下／內直肌深面的動眼神經下支。",
-    "trap": "不可只寫 oculomotor n.；詞尾誤寫成 v.（靜脈）直接全錯！"
-  },
-  {
-    "cardId": "m106_final_q04",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 4,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期末・Be Specific",
-    "en": "Submandibular ganglion",
-    "zh": "下頷下神經節",
-    "img": "images/m106_final_q07_1.jpg",
-    "cue": "口腔深層緊貼橫向粗白舌神經正下方、懸於下頷下腺上的微小節點。",
-    "trap": "寫成 Submandibular duct 或翼腭神經節直接全錯！"
-  },
-  {
-    "cardId": "m106_final_q09",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 9,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期末・零容忍陷阱",
-    "en": "Deep lingual artery",
-    "zh": "舌深動脈",
-    "img": "images/m106_final_q17_1.jpg",
-    "cue": "舌動脈 Y 字分叉後，沿舌腹面蛇行直奔舌尖的較粗終末幹。",
-    "trap": "只寫母幹 lingual a.、或寫 sublingual a. / hypoglossal n. 皆全錯！"
-  },
-  {
-    "cardId": "m106_final_q15",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 15,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期末・岩骨大魔王",
-    "en": "Facial nerve",
-    "zh": "顏面神經",
-    "img": "images/m106_final_q29_1.jpg",
-    "cue": "中顱窩底鑿開顳骨岩部骨管後，在水平骨槽正中穿行的白色神經幹。",
-    "trap": "寫 chorda tympani / tensor tympani / vestibulocochlear n. 全錯！"
-  },
-  {
-    "cardId": "m106_final_q16",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 16,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "tier": "S",
-    "freq": "M106 期末・切面大陷阱",
-    "en": "Popliteus muscle",
-    "zh": "膕肌",
-    "img": "images/m106_final_q31_1.jpg",
-    "cue": "小腿近端橫切面（大塊脛骨海綿骨、尚無骨間膜），緊貼脛骨正後方。",
-    "trap": "寫成中段深後室的 posterior tibialis 直接全錯！"
-  },
-  {
-    "cardId": "m106_final_q39",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 39,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "tier": "S",
-    "freq": "M106 期末・命名地雷王",
-    "en": "Transverse ligament of knee",
-    "zh": "膝橫韌帶",
-    "img": "images/m106_final_q77_1.jpg",
-    "cue": "打開膝關節前囊，水平橫跨連結內外半月板前角的細白小橋。",
-    "trap": "自創 intermeniscal / transverse meniscal lig. 或漏寫 knee 全錯！"
-  },
-  {
-    "cardId": "m106_final_q43",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 43,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "S",
-    "freq": "M106 期末・Be Specific",
-    "en": "Posterior septal branch of sphenopalatine artery",
-    "zh": "蝶腭動脈後鼻中隔支",
-    "img": "images/m106_final_q85_1.jpg",
-    "cue": "鼻中膈後上方近蝶竇前壁底緣斜向前下奔向門齒管的細動脈。",
-    "trap": "只寫 sphenopalatine a. 僅半對；漏寫 septal 判全錯！"
-  },
-  {
-    "cardId": "m106_final_q44",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 44,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "tier": "S",
-    "freq": "M106 期末・Be Specific",
-    "en": "Mesometrium",
-    "zh": "子宮繫膜（闊韌帶之子宮繫膜部）",
-    "img": "images/m106_final_q87_1.jpg",
-    "cue": "子宮闊韌帶緊貼子宮體外側緣、面積最大最厚實的主體腹膜皺襞。",
-    "trap": "只寫 broad lig. 僅半對；寫 cardinal lig. 或 mesovarium 全錯！"
-  },
-  {
-    "cardId": "m106_final_q48",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 48,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "tier": "S",
-    "freq": "M106 期末・分段命名雷",
-    "en": "Medial sural cutaneous nerve",
-    "zh": "內側腓腸皮神經",
-    "img": "images/m106_final_q95_1.jpg",
-    "cue": "膕窩剛自脛神經分出、走小腿後側表淺且尚未匯合外側交通支前。",
-    "trap": "搶快寫下段匯合後的 sural n. 或 small saphenous v. 直接全錯！"
-  },
-  {
-    "cardId": "m106_mid_q39",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 39,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "tier": "A",
-    "freq": "M106 期中・深部稀有考點",
-    "en": "Cisterna chyli",
-    "zh": "乳糜池",
-    "img": "images/m106_mid_q39_1.jpg",
-    "cue": "L1–L2 椎體前、腹主動脈右後方半透明薄壁囊袋（胸管起點）。",
-    "trap": "誤認成 spine 或腹腔神經節 celiac node 一律全錯！"
-  },
-  {
-    "cardId": "m106_mid_q42",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 42,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "tier": "A",
-    "freq": "M106 期中・橫切面定位",
-    "en": "Left atrium",
-    "zh": "左心房",
-    "img": "images/m106_mid_q42_1.jpg",
-    "cue": "胸腔水平切面（圖右為解剖左）最正後方緊貼食道前壁的心腔。",
-    "trap": "看反左右寫 right atrium 直接全錯！最靠後貼食道＝左心房。"
-  },
-  {
-    "cardId": "m106_final_q10",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 10,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "tier": "A",
-    "freq": "M106 期末・頸橫切面必認",
-    "en": "Arytenoid cartilage",
-    "zh": "杓狀軟骨",
-    "img": "images/m106_final_q19_1.jpg",
-    "cue": "甲狀軟骨倒 V 外框內、喉咽暗縫正前方左右對稱的珍珠白小軟骨。",
-    "trap": "漏寫 cartilage（只寫 arytenoid）直接扣成半對！"
-  },
-  {
-    "cardId": "m106_final_q33",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 33,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "tier": "A",
-    "freq": "M106 期末・Be Specific",
-    "en": "Seminal colliculus",
-    "zh": "精阜",
-    "img": "images/m106_final_q65_1.jpg",
-    "cue": "剖開前列腺部尿道後壁正中央的縱走黏膜嵴飽滿隆起處。",
-    "trap": "自創 prostatic colliculus 或寫成上方膀胱三角 trigone 全錯！"
+    return nk;
   }
-];
 
-window.DISPUTE_RULES = [
-  {
-    "cardId": "m106_mid_q01",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 1,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Buccal branch of facial nerve",
-    "zh": "面神經頰支",
-    "img": "images/m106_mid_q01_1.jpg",
-    "dispute": "全對：buccal br.；全錯：zygomatic br. of facial n.、Buccal n.、parotid duct（註：同區之 Zygomaticotemporal n.、zygomaticofacial n. 亦為全錯，可能歸屬本題或第2題）",
-    "warn": "大魔王陷阱：絕不可寫成 Buccal n.（全錯）！Buccal nerve 屬於三叉神經下頷支（V3），負責臉頰感覺且位置較深；本題為面神經（CN VII）運動分支，必須寫出 Buccal branch（of facial n.）。另注意勿與較上方的 Zygomatic branch 及較粗韌無分支的 Parotid duct 混淆。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q02",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 2,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Transverse facial artery",
-    "zh": "面橫動脈",
-    "img": "images/m106_mid_q02_1.jpg",
-    "dispute": "全錯：Zygomaticotemporal n.、zygomaticofacial n.（註：因PDF排版交錯，與第1題全錯項目可能互有歸屬）",
-    "warn": "辨認血管要看「管壁厚薄與走向」：切勿寫成神經分支（如 Zygomaticofacial n. 或 Zygomaticotemporal n.，兩者皆全錯）。面動脈在下方且極度迂曲，而本題血管位置較高且呈水平直行；同時要和質地較白、有分岔的顏面神經支，以及粗管的腮腺管區分，結尾務必寫 a.。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q03",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 3,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Anterior cusp of pulmonary valve",
-    "zh": "肺動脈瓣前瓣尖（前半月瓣）",
-    "img": "images/m106_mid_q03_1.jpg",
-    "dispute": "原答案為 ant. pulmonary valve；全對：ant. cusp of pulmonary a.、anterior cusp of semilunar valve、ant. cusp of pulmonary valve、Anterior semilunar valve、pulmonary valve, anterior cusp；半對：pulmonary valve、Pulmonary valve, left cusp、semilunar valve；全錯：pulmonary trunk、membranous septum、Septal papilla",
-    "warn": "牌子寫著 Be specific！若只寫 pulmonary valve 或 semilunar valve 只拿半對，寫 pulmonary trunk 更直接全錯。務必寫出「Anterior cusp」及「pulmonary valve」，並記牢肺動脈瓣與主動脈瓣的位置差異（肺有前瓣無後瓣；主動脈有後瓣無前瓣）。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_mid_q04",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 4,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Geniohyoid muscle",
-    "zh": "頦舌骨肌",
-    "img": "images/m106_mid_q04_1.jpg",
-    "dispute": "全錯：genioglossus",
-    "warn": "最容易和深層鄰居 Genioglossus（頦舌肌）搞混，寫成 genioglossus 直接全錯！記住形狀與位置差：Geniohyoid 較淺、呈兩條「平行縱走細帶狀」貼在口底中線；Genioglossus 在更深處，肌纖維「呈扇形往上散入舌體」。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q05",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 5,
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "ans": "Vestibulocochlear nerve",
-    "zh": "前庭耳蝸神經",
-    "img": "images/m106_mid_q05_1.jpg",
-    "dispute": "全錯：internal acoustic meatus (duct)、Facial n.、labyrinthine a.、internal jugular foramen",
-    "warn": "本題有兩大扣分地雷：第一，千萬別寫孔洞名稱 internal acoustic meatus（全錯），看清題牌寫 Be specific 且針尖落在孔「內」的神經；第二，不可寫成同孔伴行的 Facial n. 或 labyrinthine a.（皆全錯），記住 CN VIII 在內聽道偏後下方且較粗。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_mid_q06",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 6,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Lesser occipital nerve",
-    "zh": "枕小神經",
-    "img": "images/m106_mid_q06_1.jpg",
-    "dispute": "全錯：Suboccipital n.、great auricular n.、Least occipital n.、Greater occipital nerve",
-    "warn": "本題最常被誤認成同區的 Great auricular n. 或背側的 Greater occipital n.（寫這兩個皆全錯，也不存在 Least occipital n. 當作本題答案）。判別關鍵：本題神經「貼著 SCM 後緣直上耳後」，而耳大神經會斜跨 SCM 表面往耳垂走，枕大神經則位於後頸中線旁。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q08",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 8,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Internal laryngeal nerve",
-    "zh": "喉內神經",
-    "img": "images/m106_mid_q08_1.jpg",
-    "dispute": "全對：superior laryngeal n. internal br.；半對：sup. laryngeal n.；全錯：sup. laryngeal a.、sup. thyroid a.",
-    "warn": "大雷區：寫成同穿孔伴行的 sup. laryngeal a. 或 sup. thyroid a. 直接全錯！若只寫 sup. laryngeal n. 沒指明內支只拿半對，務必寫出 Internal laryngeal n.（或 superior laryngeal n. internal br.）。認清神經「色白實心無管腔」，才不會綁錯隔壁捲曲的動脈。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q09",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 9,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Recurrent laryngeal nerve",
-    "zh": "喉返神經",
-    "img": "images/m106_mid_q09_1.jpg",
-    "dispute": "全對：left recurrent laryngeal n.；全錯：aortic arch、aorta",
-    "warn": "千萬別被下方粗大的血管誤導而寫 aortic arch 或 aorta（直接全錯）！另外在主動脈弓旁常有 Left phrenic n.（膈神經）垂直經過肺門前方直下橫膈，辨別重點在於本題神經有「繞過主動脈弓下緣再折返向上」的鉤狀路徑，寫 Recurrent laryngeal n. 或加 Left 皆可全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q11",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 11,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Bronchial artery",
-    "zh": "支氣管動脈",
-    "img": "images/m106_mid_q11_1.jpg",
-    "dispute": "半對：brochi a.（拼字錯誤）；全錯：pulmonary a.",
-    "warn": "大雷區：寫成粗大的 pulmonary a. 直接全錯！記住管徑天差地別——肺動脈是大管腔，而支氣管動脈是「緊貼支氣管外壁」的極細小動脈；另外注意英文拼字為 bronchial a.（拼成 brochi a. 只拿半對）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q12",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 12,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Sinoatrial nodal artery",
-    "zh": "竇房結動脈",
-    "img": "images/m106_mid_q12_1.jpg",
-    "dispute": "原答案為 sinuatrial nodal a.；全對：sinu-atrial nodal br.、SA nodal br. of right coronary a.、sinoatrial nodal br.、a. to sinuatrial node、Sino-atrial nodal branch of right coronary a.；半對：atrial br. of right coronary a.、atrial a.、right atrial a.",
-    "warn": "若只寫 atrial br. of right coronary a. 或 atrial a. 只拿半對！看到血管從 RCA 起點「往上爬向右心耳與上腔靜脈交界處」，就必須精準寫出 Sinoatrial nodal a.（或 sinuatrial / SA nodal br.），注意拼字勿漏掉 nodal。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q14",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 14,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Lower subscapular nerve",
-    "zh": "下肩胛下神經",
-    "img": "images/m106_mid_q14_1.jpg",
-    "dispute": "半對：subscapular n.（未註明 lower）；全錯：upper subscapular n.、thoracodorsal n.",
-    "warn": "本題扣分陷阱極高！若漏寫「Lower」只寫 subscapular n. 僅拿半對；寫成隔壁直奔背闊肌的 thoracodorsal n. 或較高位的 upper subscapular n. 直接全錯。務必以胸背神經為基準，認清偏外側、走入肩胛下肌下部與大圓肌的是 Lower subscapular n.。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q15",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 15,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Axillary nerve",
-    "zh": "腋神經",
-    "img": "images/m106_mid_q15_1.jpg",
-    "dispute": "全錯：post. circumflex humeral a.、circumflex scapular a.、musculocutaneous n.",
-    "warn": "大雷區：寫成同穿四邊孔的 post. circumflex humeral a.，或內側三邊孔的 circumflex scapular a. 皆全錯！看清綁線目標質地呈白色實心條索（神經），且位於外側四邊孔內，而非無彈性空腔血管，務必寫出 Axillary n.。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q16",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 16,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Transverse cervical artery",
-    "zh": "頸橫動脈",
-    "img": "images/m106_mid_q16_1.jpg",
-    "dispute": "半對：dorsal scapular a.；全錯：thyrocervical a.、suprascapular a.、Splenius capitis、serratus posterior superior、Supraspinatus",
-    "warn": "本題若寫 dorsal scapular a. 只拿半對，寫成較遠端的 thyrocervical a.、suprascapular a. 或周圍肌肉（如 Splenius capitis、Supraspinatus）則全錯！認明「翻開斜方肌後，直接貼附並分支進入斜方肌深面」的是 Transverse cervical a.。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q17",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 17,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Azygos vein",
-    "zh": "奇靜脈",
-    "img": "images/m106_mid_q17_1.jpg",
-    "dispute": "原PDF題幹作 azygous v.（標準拼法為 azygos）；全對：azygos v.、opening of azygos vein；全錯：Hemiazygos v.",
-    "warn": "注意切面題上的提示字「Opening of ?」，可寫 azygos v. 或 opening of azygos vein（皆全對），但千萬不可寫成左側的 Hemiazygos v.（半奇靜脈，全錯）！記住「左半奇、右奇匯上腔」，看到右側上腔靜脈後壁的圓洞就鎖定奇靜脈。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q18",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 18,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Stomach",
-    "zh": "胃",
-    "img": "images/m106_mid_q18_1.jpg",
-    "dispute": "全對：Stomache（拼字小誤仍給全對）",
-    "warn": "本題為罕見的「實體切面大構造」送分題，別過度細分寫成 Lesser sac（網膜囊在胃的後方狹縫）或 Colon（橫結腸在最下方且管腔較小有結腸袋），看到緊貼肝臟正下方被完整框出的最大厚壁單腔器官，直接寫 Stomach 即可。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q19",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 19,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Thoracoepigastric vein",
-    "zh": "胸腹壁靜脈",
-    "img": "images/m106_mid_q19_1.jpg",
-    "dispute": "半對：lateral thoracic v.；全錯：lateral thoracic a.",
-    "warn": "大雷區：寫成 lateral thoracic v. 只拿半對，寫成 lateral thoracic a. 更直接全錯！看到沿著外側胸壁「一路長距離往下延伸至腹壁淺層」的暗色縱走靜脈，務必精準寫出 Thoracoepigastric v.，並確認沒有對應的動脈（只有靜脈吻合）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q20",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 20,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Posterior interosseous artery",
-    "zh": "骨間後動脈",
-    "img": "images/m106_mid_q20_1.jpg",
-    "dispute": "全對：post. br of common interosseous a.；全錯：recurrent interosseous a.、ant. interosseous a.、common interosseous a.",
-    "warn": "本題四胞胎寫錯任何一個都全錯！務必看清「止血鉗尖端指著分岔點」：右側來的是 Common interosseous a.、左下繼續往前走的是 ant. interosseous a.，而綁綠線往深處鑽向背側的才是 Posterior interosseous a.（寫 post. br of common interosseous a. 亦全對）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q21",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 21,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Omohyoid muscle",
-    "zh": "肩胛舌骨肌",
-    "img": "images/m106_mid_q21_1.jpg",
-    "dispute": "全錯：supraspinatus、levator scapular（原文拼法，標準為 levator scapulae）",
-    "warn": "本題考的是少見的「從背部視角認肩胛舌骨肌下腹附著處」！寫成覆蓋在旁邊的 supraspinatus 或上角的 levator scapulae 皆全錯。辨認關鍵在於它極為細扁如帶狀，專門附著在肩胛骨「上緣」（肩胛切跡旁）而非整個棘上窩或內側上角。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q22",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 22,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Rotatores breves",
-    "zh": "短迴旋肌",
-    "img": "images/m106_mid_q22_1.jpg",
-    "dispute": "原PDF題幹作 rotatores brevis（TA標準複數拼法為 rotatores breves）；全對：Rotatores brevis thoracis；半對：rotatores（未寫出 brevis/breves）；全錯：levator costarum brevis、Levator costarum",
-    "warn": "牌子寫著 Be specific！若只寫 rotatores 沒寫出 breves（或 brevis）只拿半對；寫成位置更偏外側、從橫突斜向外下方連往肋骨的 levator costarum 更直接全錯！注意跨 1 節在椎板溝最深處＝Rotatores breves。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_mid_q23",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 23,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Right hepatic artery",
-    "zh": "右肝動脈",
-    "img": "images/m106_mid_q23_1.jpg",
-    "dispute": "半對：hepatic a. proper、common hepatic a.；全錯：cystic a.、gastroduodenal a.、Cystic duct",
-    "warn": "本題若寫成母幹 hepatic a. proper 或 common hepatic a. 只拿半對；寫成更遠端往膽囊的小支 cystic a. 或綠色膽管 cystic duct 更直接全錯！注意肝臟掀開後畫面左右相反，朝向「膽囊所在那一側（肝右葉）」分進去的粗支才是 Right hepatic a.。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q24",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 24,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Hypoglossal nerve",
-    "zh": "舌下神經",
-    "img": "images/m106_mid_q24_1.jpg",
-    "dispute": "全錯：lingular a.（應為 lingual a. 拼誤）、nerve to mylohyoid",
-    "warn": "大雷區：寫成同區上方的 nerve to mylohyoid 或更深層的 lingual a. 皆全錯！辨認三招：CN XII 管徑明顯比下頷舌骨肌神經粗壯、呈實心亮白色有別於舌動脈，且位置在舌骨舌肌淺面（舌動脈在舌骨舌肌深面）、二腹肌中間腱稍上方。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q25",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 25,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Ansa cervicalis",
-    "zh": "頸神經袢",
-    "img": "images/m106_mid_q25_1.jpg",
-    "dispute": "全錯：suprascapular n.",
-    "warn": "千萬別和位置更深、在頸動脈鞘「裡面」後方垂直下降的迷走神經（Vagus n.），或貼在前斜角肌表面的膈神經（Phrenic n.）搞混，寫成 suprascapular n. 更直接全錯！看到「貼在內頸靜脈前表面、形成神經環往帶狀肌分支」就是 Ansa cervicalis。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q26",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 26,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Pericardium",
-    "zh": "心包膜",
-    "img": "images/m106_mid_q26_1.jpg",
-    "dispute": "全對：pericardial sac、parietal pericardium、fibrous pericardium；半對：pericardial a.；全錯：parietal pluera（pleura）、oblique pericardial sinus、visceral pleura、Pericardial pleura",
-    "warn": "最常與「縱膈肋膜（Mediastinal pleura）」或「壁層肋膜（Parietal pleura）」混淆：心包膜位在正中央包裹心臟與大血管根部且質地較厚韌，肋膜則包覆左右肺臟，兩者在心包外側緊貼。依師長給分規則，寫 Pericardial sac、Parietal/Fibrous pericardium 皆全對；但寫 Parietal/Visceral/Pericardial pleura 或 Oblique pericardial sinus 一律全錯，寫 Pericardial a. 僅半對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q27",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 27,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Posterior cecal branch of ileocolic artery",
-    "zh": "迴結腸動脈盲腸後支（盲腸後動脈）",
-    "img": "images/m106_mid_q27_1.jpg",
-    "dispute": "全對：posterior cecum a.、post. cecal a.、iliocolic a.,cecal br.；半對：iliocolic a.、ascending br. of ileocolic a.、anterior colic br. of iliocolic a.、ant. cecal br. of ileocolic a；全錯：appendicular a.、jejunal a.、post. colic a.",
-    "warn": "題卡特別標示「Be specific」，只寫 Ileocolic a. 或錯寫 Anterior cecal br.、Ascending br. 僅得半對；而寫 Appendicular a.（闌尾動脈會直接鑽進左下方闌尾繫膜內，不貼盲腸後壁）、Jejunal a. 或 Post. colic a. 則全錯。建議寫全名 Posterior cecal branch of ileocolic artery（或 post. cecal a.）最穩。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_mid_q28",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 28,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "White ramus communicans",
-    "zh": "白交通支",
-    "img": "images/m106_mid_q28_1.jpg",
-    "dispute": "全對：rami communicantes、white rami、Communicating rami、rami communicants；全錯：intercostal n.、posterior intercostal n.",
-    "warn": "千萬不可誤認成主幹「肋間神經（Intercostal n. / Posterior intercostal n.）」——考評標準明訂寫這兩者一律全錯！此外白交通支（偏外側、僅 T1–L2）常與灰交通支（偏內側、全脊髓皆有）成對出現，雖然本題寫 rami communicantes 亦給全對，但遇到「Be specific」標牌務必優先寫出 White ramus communicans。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_mid_q29",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 29,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Great auricular nerve",
-    "zh": "耳大神經",
-    "img": "images/m106_mid_q29_1.jpg",
-    "dispute": "原PDF題幹作 greater auricular n.（標準命名為 great auricular n.）；全對：great auricular n.；全錯：transverse cervical n.、supraclavicular a.、external jugular v.",
-    "warn": "最常與同樣貼在胸鎖乳突肌表面的「外頸靜脈（External jugular v.）」及同源兄弟「頸橫神經（Transverse cervical n.）」搞混：靜脈管壁扁塌呈暗色、無實心神經纖維束感；頸橫神經是水平往前橫跨頸部，耳大神經則是垂直朝耳朵上爬。注意寫 Transverse cervical n.、Supraclavicular a. 或 External jugular v. 均全錯，標準寫法為 Great auricular n.（寫 Greater 亦給全對）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q30",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 30,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Anterior vagal trunk",
-    "zh": "迷走神經前幹（食道神經叢）",
-    "img": "images/m106_mid_q30_1.jpg",
-    "dispute": "原答案為 ant. vagal trunk (esophageal plexus)；全對：vagus n.、ant. esophageal plexus、right vagus trunk、Vagus n. esophageal br.、esophageal n.；半對：post. vagal trunk、Ant. Esophageal trunk；全錯：sypathetic trunk（sympathetic trunk）、esophageal a.",
-    "warn": "切勿與貼在胸壁脊椎旁的「交感神經幹（Sympathetic trunk）」或沿食道壁走行的「食道動脈（Esophageal a.）」混淆，師長評分明訂這兩者全錯；另外寫 Post. vagal trunk 或 Ant. Esophageal trunk 僅得半對。建議書寫 Anterior vagal trunk 或 Esophageal plexus（寫 Vagus n. 亦給全對），並靠「在食道前表面下行、可一路追回頸動脈鞘」來跟交感神經幹區分。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q31",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 31,
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "ans": "Falx cerebri",
-    "zh": "大腦鐮",
-    "img": "images/m106_mid_q31_1.jpg",
-    "dispute": "全錯：inferior sagittal sinus、sidmoid sinus（應為 sigmoid sinus）",
-    "warn": "因為整片鐮刀狀膜片被單獨取下，極易只注意到邊緣血竇而誤寫「下矢狀竇（Inferior sagittal sinus）」或「乙狀竇（Sigmoid sinus）」——評分規則明訂這兩者皆全錯！請看清楚綁線穿過整個堅韌薄膜本體，且它呈大弧形鐮刀狀（小腦天幕呈帳篷／橫向蝶翼狀），直接作答 Falx cerebri 即可。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q32",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 32,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Obturator externus muscle",
-    "zh": "閉孔外肌",
-    "img": "images/m106_mid_q32_1.jpg",
-    "dispute": "全錯：pectineus",
-    "warn": "頭號陷阱就是上方被翻開的那塊肌肉！師長評分明訂寫「Pectineus（恥骨肌）」一律全錯！請務必看清楚解剖層次：恥骨肌已被切斷掀起來讓路，綠線是綁在「恥骨肌正下方、緊貼骨盆閉孔膜外側面」的最深層肌肉——Obturator externus muscle。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q33",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 33,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Renal papilla",
-    "zh": "腎乳頭",
-    "img": "images/m106_mid_q33_1.jpg",
-    "dispute": "半對：minor calyx；全錯：renal pyramid、renal column、major calyx",
-    "warn": "針尖位置差一毫米答案就不同！插在錐體尖端本體是「腎乳頭（Renal papilla）」，承接在尖端外面的薄膜杯口才是「小腎盞（Minor calyx）」。評分標準極嚴格：寫 Minor calyx 僅半對；寫 Renal pyramid、Renal column 或 Major calyx 則全錯，務必精準寫出 Renal papilla。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q34",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 34,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Moderator band",
-    "zh": "節制帶（隔緣肉柱）",
-    "img": "images/m106_mid_q34_1.jpg",
-    "dispute": "全對：septomarginal trabeculae；全錯：papillary muscle",
-    "warn": "特寫圖中右方那根垂直向上、頂端接滿腱索的柱狀肌肉才是「乳頭肌（Papillary muscle）」，而綠線綁的是橫著連接乳頭肌基部與中膈的橋樑！評分規則明訂寫 Papillary muscle 一律全錯，請寫 Moderator band 或 Septomarginal trabecula（皆全對）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q35",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 35,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Lateral circumflex femoral vein",
-    "zh": "旋股外側靜脈",
-    "img": "images/m106_mid_q35_1.jpg",
-    "dispute": "全錯：Deep femoral v.、Deep circumflex iliac v.",
-    "warn": "極易與垂直往下走的「深股靜脈（Deep femoral v.）」或往上爬向髂骨的「旋髂深靜脈（Deep circumflex iliac v.）」搞混——評分標準明訂寫這兩個皆全錯！請務必確認綁線靜脈是「往大腿外側橫向繞行」而非垂直向下或往腹壁上方走，作答 Lateral circumflex femoral vein（務必寫出 Lateral 及 vein）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q36",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 36,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Descending genicular vessels",
-    "zh": "膝降動靜脈（膝降血管）",
-    "img": "images/m106_mid_q36_1.jpg",
-    "dispute": "全對：descending genicular a.、descending genicular v.；半對：saphenous a.；全錯：great saphenous v.、small saphenous v.、popliteal v.",
-    "warn": "切勿看到大腿內側血管就反射寫「大隱靜脈（Great saphenous v.）」——大隱靜脈走於皮下淺層，而本題在翻開肌肉後的深層收肌管出口！評分明訂寫 Great saphenous v.、Small saphenous v. 或 Popliteal v. 皆全錯；寫 Saphenous a. 僅半對；寫 Descending genicular vessels、a. 或 v. 皆全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q37",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 37,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Musculophrenic artery",
-    "zh": "肌膈動脈",
-    "img": "images/m106_mid_q37_1.jpg",
-    "dispute": "全錯：internal thoracic a.、anterior intercostal a.",
-    "warn": "題目綁在「分叉之後的外側終末支」，不是上方還沒分叉的主幹「內胸動脈（Internal thoracic a.）」！評分規則明訂寫 Internal thoracic a. 或 Anterior intercostal a. 一律全錯。認清「內胸動脈在第 6 肋間一分為二：直下為上腹壁動脈、外斜為肌膈動脈」即可秒殺。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q39",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 39,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Cisterna chyli",
-    "zh": "乳糜池",
-    "img": "images/m106_mid_q39_1.jpg",
-    "dispute": "全錯：spine、celiac node、sup. mesenteric ganglion",
-    "warn": "因為位置緊貼腰椎骨且表面覆蓋薄膜，初學者常誤以為是脊椎本身或自律神經節！評分規則明訂寫 Spine、Celiac node 或 Sup. mesenteric ganglion 一律全錯。認清「半透明、壁薄中空的囊袋、位於 L1–L2 腹主動脈右後方」即可分辨出 Cisterna chyli。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q40",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 40,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Left common carotid artery",
-    "zh": "左總頸動脈",
-    "img": "images/m106_mid_q40_1.jpg",
-    "dispute": "全對：common carotid a.（未寫出左側仍給全對）；全錯：internal jugular v.",
-    "warn": "在冠狀切面玻璃標本中最容易被錯認成同在頸動脈鞘內的「內頸靜脈（Internal jugular v.）」，師長評分明訂寫 Internal jugular v. 一律全錯！分辨訣竅是動脈管壁較厚且較靠內側（近氣管）。本題寫 Left common carotid artery 或只寫 Common carotid a. 皆給全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q41",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 41,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Tensor fasciae latae muscle",
-    "zh": "闊筋膜張肌",
-    "img": "images/m106_mid_q41_1.jpg",
-    "dispute": "全對：tensor fascia lata；全錯：gluteus medius、iliotibail tract（應為 iliotibial tract）、gluteus minimus",
-    "warn": "題目綁線就在肌腹與白色筋膜交界處，極易誤寫成「髂脛束（Iliotibial tract）」或上方大塊的「臀中肌（Gluteus medius）」——評分明訂寫 Gluteus medius、Gluteus minimus 或 Iliotibial tract 一律全錯！記住：看到有肌肉纖維、位於髂脛束最前端接頭處就寫 Tensor fasciae latae（寫 Tensor fascia lata 亦全對）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q42",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 42,
-    "region": "thorax",
-    "regionLabel": "胸腔",
-    "ans": "Left atrium",
-    "zh": "左心房",
-    "img": "images/m106_mid_q42_1.jpg",
-    "dispute": "全錯：right atrium",
-    "warn": "看水平橫切面最常把左右搞反，寫成「右心房（Right atrium）」——評分明訂寫 Right atrium 一律全錯！記住兩個鐵則：第一，圖右（有降主動脈那側、心室壁最厚）才是解剖左側；第二，心臟四腔室中「最靠後方、直接貼著食道」的永遠是 Left atrium。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q43",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 43,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Right gastro-omental artery",
-    "zh": "右胃網膜動脈",
-    "img": "images/m106_mid_q43_1.jpg",
-    "dispute": "全對：rt. gastro-omental v.；全錯：gastroduodenal a.",
-    "warn": "切勿看到從幽門附近發出的大血管就寫成上游母幹「胃十二指腸動脈（Gastroduodenal a.）」——評分規則明訂寫 Gastroduodenal a. 一律全錯！胃十二指腸動脈藏在十二指腸第一部後方，繞出來走在胃大彎大網膜內的才是 Right gastro-omental artery（寫 rt. gastro-omental v. 亦全對）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q46",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 46,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Obturator nerve",
-    "zh": "閉孔神經",
-    "img": "images/m106_mid_q46_1.jpg",
-    "dispute": "半對：accessory obturator n.；全錯：lumbosacral trunk、obturator n. ant. branch",
-    "warn": "題目綁在尚未穿出閉孔分叉前的「主幹」，不可寫成「前支（obturator n. ant. branch）」或後方的「腰薦幹（lumbosacral trunk）」——評分明訂這兩者皆全錯！另外寫 Accessory obturator n. 僅半對。註：raw_key 備註 med. cutaneous n. of thigh 亦為全錯（可能屬本題或第 50 題）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q47",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 47,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Nerve to obturator internus",
-    "zh": "閉孔內肌神經",
-    "img": "images/m106_mid_q47_1.jpg",
-    "dispute": "全錯：pudendal n.、inf. rectal n.",
-    "warn": "同框最常考的雙胞胎就是緊鄰在內側、一樣繞過坐骨棘的「陰部神經（Pudendal n.）」及其分支「下直腸神經（Inf. rectal n.）」！評分明訂寫 Pudendal n. 或 Inf. rectal n. 皆全錯。記住「外（側）閉內、內（側）陰部」：較偏外側且貼近閉孔內肌肌腹的才是 Nerve to obturator internus。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q48",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 48,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Subcostal nerve",
-    "zh": "肋下神經",
-    "img": "images/m106_mid_q48_1.jpg",
-    "dispute": "全錯：ilioinguinal n.、iliohypogastric n.",
-    "warn": "後腹壁腰方肌表面由上到下三兄弟最容易考混淆：「最上 T12 肋下神經 → 中間 L1 髂腹下神經 → 最下 L1 髂腹股溝神經」。評分規則明訂寫 ilioinguinal n. 或 iliohypogastric n. 一律全錯！看準線頭緊貼「腎臟旁最上位」走出，就是 Subcostal nerve。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q49",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 49,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Inferior pancreaticoduodenal artery",
-    "zh": "胰十二指腸下動脈",
-    "img": "images/m106_mid_q49_1.jpg",
-    "dispute": "全對：post. inf. pancreaticoduodenal a.；半對：pancreaticoduodenal a.、post. sup. pancreaticoduodenal a.；全錯：Supraduodenal a.",
-    "warn": "胰十二指腸動脈有「上（源自腹腔幹－胃十二指腸動脈）」與「下（源自 SMA）」兩組：看到動脈是直接從「腸繫膜上動脈（SMA）」分出，就是 Inferior pancreaticoduodenal a.（寫 post. inf. pancreaticoduodenal a. 亦全對）。若只寫 pancreaticoduodenal a. 或錯寫 post. sup. 僅得半對；寫 Supraduodenal a. 則全錯！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_mid_q50",
-    "examId": "m106_mid",
-    "examLabel": "M106 期中跑台",
-    "qNum": 50,
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "ans": "Ilioinguinal nerve",
-    "zh": "髂腹股溝神經",
-    "img": "images/m106_mid_q50_1.jpg",
-    "dispute": "半對：genital br. of genitofemoral n.；全錯：med. cutaneous n. of thigh",
-    "warn": "同在精索旁最容易混淆的雙胞胎是「生殖股神經生殖支（Genital br. of genitofemoral n.）」——評分明訂寫這項僅得半對！分辨訣竅是生殖股神經生殖支包在精索筋膜「裡面」（支配提睪肌），而本題綠線綁在精索「外面表層」的神經；另外寫 med. cutaneous n. of thigh 則為全錯（raw_key 備註可能屬第 46 題或本題）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q01",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 1,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Inferior branch of oculomotor nerve",
-    "zh": "動眼神經下支",
-    "img": "images/m106_final_q01_1.jpg",
-    "dispute": "全錯：Inf. br. of oculomotor v.（誤寫為靜脈不給分）",
-    "warn": "題卡寫有「Be Specific」，切勿只寫 oculomotor n.，務必標明 Inferior branch/division。易混構造是動眼神經上支（走視神經上方、供上直肌與提上眼瞼肌）及外旋神經（貼外直肌內面）。扣分地雷：詞尾寫成 v.（靜脈）直接全錯，務必寫 nerve 或 n.。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_final_q02",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 2,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Infraorbital nerve",
-    "zh": "眶下神經",
-    "img": "images/m106_final_q03_1.jpg",
-    "dispute": "半對：Infraorbital a.（誤寫為動脈給半對）；全錯：Infratrochlear n.、maxillary n.、zygomaticofacial n.",
-    "warn": "最常與眶下動脈（伴行、較扁軟且管壁薄）混淆，本題若誤寫 Infraorbital a. 僅拿半對。也別和更後方的母幹 maxillary n.（翼腭窩段）或眼眶內上角的 infratrochlear n.、外側骨面的 zygomaticofacial n. 搞混，寫錯均全錯。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q04",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 4,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Submandibular ganglion",
-    "zh": "下頷下神經節",
-    "img": "images/m106_final_q07_1.jpg",
-    "dispute": "全對：submandibular ganglion of lingual n.；全錯：Submandibular duct of lingual n.、pterygopalatine ganglion",
-    "warn": "題卡強調「Be Specific」，只寫 ganglion 或寫錯為 Submandibular duct（管狀、從腺體深面伸向口底舌下阜）直接全錯。別和翼腭神經節（位於翼腭窩深處，掛在 CN V2 下方）混淆；若加上 of lingual n. 可全對，但千萬別拼錯核心名詞 ganglion。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_final_q05",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 5,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Greater petrosal nerve",
-    "zh": "大岩神經",
-    "img": "images/m106_final_q09_1.jpg",
-    "dispute": "全錯：tensor tympani",
-    "warn": "顱底剝除硬腦膜後，最易與平行在它前外側、更細小的小岩神經（CN IX 分支，走向卵圓孔往耳神經節）搞混；若將神經誤認為被鑿開中耳上壁（tegmen tympani）附近深埋的鼓膜張肌（tensor tympani），依評分規則直接全錯，務必先分辨「神經白索 vs 紅色肌纖維」及是否走在岩骨前表面硬腦膜下。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q06",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 6,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Nasociliary nerve",
-    "zh": "鼻睫神經",
-    "img": "images/m106_final_q11_1.jpg",
-    "dispute": "半對：nasociliary a.（原文作 nasocillary a.，誤寫為動脈給半對）；全錯：long ciliary n.、supraorbital a.、Supratrochlear n.、ophthalmic a.、supratrochlear a.、Infratrochlear n.",
-    "warn": "此區最容易錯認成淺層的滑車上／眶上神經（位居提上眼瞼肌正上方，直向前額）或伴行的眼動脈（ophthalmic a.，管壁較柔扁）。若把鼻睫神經誤寫成動脈（nasociliary a.）僅給半對；寫成其他分支或母幹 ophthalmic a. 皆全錯，務必牢記它在眼眶深層貼著內側壁斜行且為 nerve（n.）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q07",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 7,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Radial collateral ligament",
-    "zh": "橈側副韌帶",
-    "img": "images/m106_final_q13_1.jpg",
-    "dispute": "全錯：anular lig.（annular ligament）",
-    "warn": "初學者幾乎都會和緊鄰下層的橈骨環狀韌帶（annular ligament）搞混，本題誤寫 annular/anular lig. 直接全錯！辨認訣竅看纖維走向：呈「扇形放射」從上方肱骨外上髁垂下的是橈側副韌帶；呈「環形領圈」水平包繞橈骨頭的才是環狀韌帶。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q08",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 8,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Extensor pollicis brevis muscle",
-    "zh": "伸拇短肌",
-    "img": "images/m106_final_q15_1.jpg",
-    "dispute": "半對：extensor pollicis（漏寫 brevis 給半對）；全錯：extensor pollicis longus",
-    "warn": "最大陷阱就是和鼻煙盒另一側的伸拇長肌（EPL）混淆，寫成 extensor pollicis longus 全錯，漏寫 brevis 則只給半對。認法：先找從手腕背側「陡斜轉彎」直奔拇指末節的 EPL；位在較上方（橈側／前側）、伴隨粗扁 APL 一起跨腕的是 EPB。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q09",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 9,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Deep lingual artery",
-    "zh": "舌深動脈",
-    "img": "images/m106_final_q17_1.jpg",
-    "dispute": "全錯：lingual a.、sublingual a.、hypoglossal n.、dorsal lingual a.",
-    "warn": "本題標準極嚴格！只寫母幹 lingual a.、誤寫左下分枝 sublingual a.、背側枝 dorsal lingual a.，或把它跟上方較扁平的舌下神經（hypoglossal n.）搞混，全部不給分。辨認關鍵：看準 Y 字分叉後「真正鑽進舌尖腹面」的那條彎曲粗圓動脈。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q10",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 10,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Arytenoid cartilage",
-    "zh": "杓狀軟骨",
-    "img": "images/m106_final_q19_1.jpg",
-    "dispute": "半對：arytenoid（漏寫 cartilage 給半對）",
-    "warn": "切面考題最易把杓狀軟骨與外框的甲狀軟骨後角或下層環狀軟骨混為一談：記住「成對小珍珠白點＋緊貼喉咽暗縫前緣＋位於聲帶正後方」的就是杓狀軟骨。重大扣分雷區：漏寫 cartilage（只寫 arytenoid）只給半對，請務必寫完整 Arytenoid cartilage。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q11",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 11,
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "ans": "Internal filum terminale",
-    "zh": "內終絲",
-    "img": "images/m106_final_q21_1.jpg",
-    "dispute": "全對：Filum terminale internum、Filum terminale（可省略 internal）",
-    "warn": "初學者常把內終絲誤認為其中一條馬尾神經根：記住馬尾神經根「成堆、淺褐色、偏軟」，內終絲則「單獨一條、深暗灰紫（固定後含血管叢）、居中直下且源自圓錐最尖端」。本題寫 Filum terminale 可省略 internal 仍給全對，但切勿拼錯成 teminalis。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q13",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 13,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "First dorsal interosseous muscle",
-    "zh": "第一背側骨間肌",
-    "img": "images/m106_final_q25_1.jpg",
-    "dispute": "全對：dorsal interosseous（可省略 1st）",
-    "warn": "初學者常把虎口處的背側骨間肌誤認為內收拇肌（adductor pollicis）——區分法很簡單：由「手背」看到、夾在第1與第2掌骨背側間隙的是第一背側骨間肌；翻到「手掌」深層橫拉向拇指的才是內收拇肌。本題雖可省略 1st，但養成習慣寫出 First/1st 最保險。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q14",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 14,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Vestibular fold",
-    "zh": "前庭襞（假聲帶）",
-    "img": "images/m106_final_q27_1.jpg",
-    "dispute": "全對：vestibule fold",
-    "warn": "最致命的混淆對象就是它正下方的真聲帶（vocal fold）！口訣「上假下真、圓厚假、銳白真」：以凹溝般的喉室（ventricle）為界，在喉室「上方」且圓潤暗粉肉感的是前庭襞（vestibular fold），在喉室「下方」且較扁平、邊緣利落偏白韌帶感的是真聲帶。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q15",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 15,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Facial nerve",
-    "zh": "顏面神經",
-    "img": "images/m106_final_q29_1.jpg",
-    "dispute": "全錯：chorda tympani、lesser petrosal n.、tensor tympani、vestibulocochlear n.",
-    "warn": "這題是岩骨鑿開題的經典殺手，寫錯給分極嚴！chorda tympani、lesser petrosal n.、tensor tympani、vestibulocochlear n. 全部零分。辨認關鍵：看準它行經「顳骨岩部內鑿開的水平骨管」而非中耳鼓膜內側細絲（chorda tympani）、更非紅色肌腹（tensor tympani）或前庭耳蝸神經（較粗偏後下方）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q16",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 16,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Popliteus muscle",
-    "zh": "膕肌",
-    "img": "images/m106_final_q31_1.jpg",
-    "dispute": "全錯：posterior tibialis",
-    "warn": "切面題最致命陷阱就是誤答脛骨後肌（tibialis posterior），本題寫錯直接全錯！判別切面高低看骨頭：若看到「大面積海綿骨的脛骨近端幹骺端＋仍與腓骨分離尚未出現骨間膜」，位於脛骨正後方最深層的是膕肌；要到小腿中段「皮質骨環較厚且連著骨間膜」夾在兩骨後間隙的才是脛骨後肌。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q18",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 18,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "External iliac vein",
-    "zh": "外髂靜脈",
-    "img": "images/m106_final_q35_1.jpg",
-    "dispute": "全錯：internal iliac v.、external iliac a.、common iliac v.、femoral v.",
-    "warn": "本題評分零容忍：誤寫為 internal/common iliac v.、femoral v. 或動脈 external iliac a. 全部不給分！判讀切面務必看兩大重點：①管壁厚薄分辨動脈（厚圓）vs 靜脈（薄扁塌）；②切面仍在骨盆腔內側壁上方（尚未越過腹股溝韌帶變成 femoral v.，也不是往骨盆深處鑽入的 internal iliac v.）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q19",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 19,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Brachioradialis muscle",
-    "zh": "肱橈肌",
-    "img": "images/m106_final_q37_1.jpg",
-    "dispute": "全錯：extensor carpi radialis longus",
-    "warn": "前臂橈側雙胞胎最常誤寫為橈側伸腕長肌（extensor carpi radialis longus），本題寫錯直接全錯！速記分辨法：順著遠端白腱往手腕追，「止於橈骨莖突、完全沒跨過腕關節」的是肱橈肌（BR）；「繼續跨過手腕、鑽往第二掌骨背面」的才是橈側伸腕長肌（ECRL）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q20",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 20,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Salpingopharyngeal fold",
-    "zh": "耳咽管咽襞（耳咽管咽肌）",
-    "img": "images/m106_final_q39_1.jpg",
-    "dispute": "全對：salpingopharyngeus、salpingopharyngeal muscle（fold 與 muscle 皆給分）",
-    "warn": "鼻咽側壁最易混淆成「耳咽管圓枕（torus tubarius，C形軟骨隆起本身）」或「耳咽管腭襞（較短、往前方軟腭走）」：只要順著開口後下緣找「垂直往下延伸進咽壁」的皺襞就是耳咽管咽襞。好消息是本題寫 fold 或 muscle/salpingopharyngeus 皆給全對，但別拼錯前綴 salpingo-。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q21",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 21,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Opponens pollicis muscle",
-    "zh": "對掌拇肌",
-    "img": "images/m106_final_q41_1.jpg",
-    "dispute": "全對：opponent pollicis、pollicis opponens；全錯：extensor pollicis",
-    "warn": "大魚際肌群最常錯認淺層已被翻開的外展拇短肌（APB）或更內側的屈拇短肌（FPB）：記住「翻開 APB 才能看到、緊貼第一掌骨整條橈側緣且沒跨過 MCP 關節」的就是對掌拇肌。切勿寫成手背的 extensor pollicis（全錯），並注意標準拼法為 Opponens（非 opponeus）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q23",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 23,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Posterior ciliary artery",
-    "zh": "後睫狀動脈",
-    "img": "images/m106_final_q45_1.jpg",
-    "dispute": "全對：Long ciliary n.、Posterior ciliary br. of ophthalmic a.；全錯：Sup. ophthalmic v.、ophthalmic a.、superior br. of ophthalmic a.（原文作 ophathalmic）",
-    "warn": "此處神經與血管緊密伴行，因此本題罕見地同時採認 Posterior ciliary a. 與 Long ciliary n. 皆全對！但請避開三大地雷：只寫母幹 ophthalmic a.、寫錯成靜脈 Sup. ophthalmic v. 或誤寫 superior br. of ophthalmic a. 皆全錯；也注意拼字 ophthalmic（少寫 a 會變 ophathalmic）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q24",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 24,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Extensor carpi ulnaris muscle",
-    "zh": "尺側伸腕肌",
-    "img": "images/m106_final_q47_1.jpg",
-    "dispute": "全錯：extensor carpi radialis",
-    "warn": "切面考題最致命的粗心就是看反左右骨，把尺側寫成橈側（extensor carpi radialis 直接全錯）！記住定位鐵律：被大片屈指深肌（FDP）緊緊包圍的較小骨一定是「尺骨」；而在背側緊貼這塊尺骨外緣的小肌肉就是尺側伸腕肌，對面掌側才是尺側屈腕肌（FCU）。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q25",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 25,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Inferior parathyroid gland",
-    "zh": "下副甲狀腺",
-    "img": "images/m106_final_q49_1.jpg",
-    "dispute": "全對：parathyroid gland（可省略 inferior）",
-    "warn": "初學者常把它跟頸部小淋巴結（lymph node，通常較偏外側沿頸內靜脈分布）或甲狀腺本身的結節搞混：副甲狀腺固定躲在甲狀腺「正背面被膜內／附近」且體積小而光滑。本題寫 parathyroid gland 可省略 inferior 仍給全對，但別漏寫 gland。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q26",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 26,
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "ans": "Anterior spinal artery",
-    "zh": "前脊髓動脈",
-    "img": "images/m106_final_q51_1.jpg",
-    "dispute": "全對：ant. spinal vessels；半對：spinal a.（漏寫 anterior 給半對）；全錯：posterior spinal a.、ant. vertebral a.",
-    "warn": "切勿與背側成對的「後脊髓動脈（Posterior spinal artery）」混淆：背面有左右兩條並排於後外側溝，而腹面正中央只有「單獨一條」位於前正中裂。依爭議標準，漏寫 anterior 只寫 spinal a. 僅得半對，寫成 posterior spinal a. 或 ant. vertebral a. 則全錯；寫 ant. spinal vessels 可給全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q27",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 27,
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "ans": "Posterior inferior cerebellar artery",
-    "zh": "後下小腦動脈",
-    "img": "images/m106_final_q53_1.jpg",
-    "dispute": "全對：Inf. Post. Cerebellar a.",
-    "warn": "三對小腦動脈務必看「發源主幹」來區分：SCA 發自基底動脈頂端、AICA 發自基底動脈下段，只有 PICA 直接發自「椎動脈（Vertebral artery）」再繞行延髓。依給分標準，詞序寫成 Inf. Post. Cerebellar a. 也算全對，但不可漏寫任何方位詞，也不要誤看成 AICA。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q28",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 28,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Lacrimal sac",
-    "zh": "淚囊",
-    "img": "images/m106_final_q55_1.jpg",
-    "dispute": "半對：lacrimal canaliculi、Nasolacrimal duct；全錯：medial palpebral lig.、lacrimal bone、Palpebral lig.",
-    "warn": "內眥處緊鄰的三構造最易混淆：最表淺橫跨在表面的是內眥韌帶（Medial palpebral lig.），窩內膨大上部是淚囊（Lacrimal sac），往下鑽入骨管的是鼻淚管（Nasolacrimal duct）。依爭議標準，寫成淚小管或鼻淚管僅給半對，寫成內眥韌帶或淚骨則全錯！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q29",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 29,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Styloglossus muscle",
-    "zh": "莖突舌肌",
-    "img": "images/m106_final_q57_1.jpg",
-    "dispute": "全錯：stylohyoid、stylohyoid lig.、stylopharyngeus",
-    "warn": "莖突發出的三條肌肉和一條韌帶常被改綁考混：認法是「一路往終點追」，直接斜插進舌頭側緣的才是 Styloglossus；向下連到舌骨的是 Stylohyoid；垂直鑽進咽縮肌縫隙的是 Stylopharyngeus。寫成另外兩條肌肉或韌帶皆全錯不給分！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q31",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 31,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Auriculotemporal nerve",
-    "zh": "耳顳神經",
-    "img": "images/m106_final_q61_1.jpg",
-    "dispute": "全錯：masseteric n.",
-    "warn": "最容易混淆的是同在切斷下顎枝附近的「咬肌神經（Masseteric n.）」：咬肌神經發自 CN V3 前幹，會「往前外側」穿過下顎切跡進入咬肌；而耳顳神經位於「下顎頸後方」，垂直往上朝耳前與顳區走。依爭議標準，誤寫成 masseteric n. 一律全錯不給分！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q32",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 32,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Oblique popliteal ligament",
-    "zh": "斜膕韌帶",
-    "img": "images/m106_final_q63_1.jpg",
-    "dispute": "半對：oblique popliteal tendon（誤寫為 tendon 給半對）；全錯：Oblique lig.、popliteal lig.、arcuate lig.、transverse meniscal lig.、post. meniscofemoral lig.、arcuate popliteal lig.、Arcuate lig. of knee",
-    "warn": "膝後方兩條韌帶必分清：斜跨關節囊正後中上方的厚實纖維帶是 Oblique popliteal lig.；位在下方、呈拱形跨過膕肌連向腓骨頭的是 Arcuate popliteal lig.。依爭議標準，寫成 tendon 只給半對；漏字（Oblique lig.／popliteal lig.）或寫成 arcuate popliteal lig. 一律全錯！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q33",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 33,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Seminal colliculus",
-    "zh": "精阜",
-    "img": "images/m106_final_q65_1.jpg",
-    "dispute": "全對：urethra crest（urethral crest）、seminal crest；全錯：prostatic colliculus、uterine crest、trigone",
-    "warn": "本題卡片特別註明「隆嵴名稱／Be Specific」，師長從寬採計 Seminal colliculus、Urethral crest 與 Seminal crest 皆給全對；但切勿自己拼湊字詞！依爭議標準，誤寫為 prostatic colliculus、uterine crest 或上方的膀胱三角（trigone）一律全錯不給分。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_final_q34",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 34,
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "ans": "Triceps brachii muscle",
-    "zh": "肱三頭肌",
-    "img": "images/m106_final_q67_1.jpg",
-    "dispute": "全對：Triceps brachii, long head",
-    "warn": "橫切面標本最常因分不清前後室而錯寫成前室的「肱肌（Brachialis）」或「肱二頭肌（Biceps brachii）」：先確認中央只有單一根肱骨，再以右下角聚集成束的內側血管神經孔當錨點，分出前後兩室即可鎖定後室的肱三頭肌。寫 Triceps brachii 或更精確寫 Triceps brachii, long head 皆給全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q35",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 35,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Anterior tibial artery",
-    "zh": "前脛動脈",
-    "img": "images/m106_final_q69_1.jpg",
-    "dispute": "全錯：anterior tibial v.（誤寫為靜脈不給分）",
-    "warn": "小腿前室三條平行構造最易混淆：動脈管壁厚且呈圓韌筒狀（且本題線圈正綁在它從骨間膜上緣穿出的主幹處）；前脛靜脈常成對伴行且管壁較扁塌；腓深神經則質地較白且呈實心條索。依爭議標準，誤寫為 anterior tibial v.（靜脈）一律全錯不給分！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q36",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 36,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Dorsal nerve of clitoris",
-    "zh": "陰蒂背神經",
-    "img": "images/m106_final_q71_1.jpg",
-    "dispute": "半對：dorsal a. of clitoris、clitorial dorsal a.（誤寫為動脈給半對）；全錯：post. labial n.",
-    "warn": "同在陰蒂背面的雙胞胎是「陰蒂背動脈（Dorsal a. of clitoris）」：神經質地偏白實心、動脈呈暗褐管狀；切勿與分佈至大小陰唇後部的「後陰唇神經（Post. labial n.）」搞混。依爭議標準，誤寫為動脈僅給半對，寫成 post. labial n. 則全錯不給分！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q38",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 38,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Fibularis tertius muscle",
-    "zh": "第三腓骨肌",
-    "img": "images/m106_final_q75_1.jpg",
-    "dispute": "全對：tendon of fibularis tertius",
-    "warn": "這裡最易和「伸趾長肌（EDL）」及「腓骨短肌（Fibularis brevis）」混淆：EDL 四條肌腱會一路伸到第 2～5 趾末節，第三腓骨肌則停在「第五蹠骨基部背側」；而腓骨短肌雖也止於第五蹠骨粗隆，卻是從「外踝後方」繞過來的外室肌，本題則明顯從「外踝前方」隨伸肌群下來。寫 tendon of fibularis tertius 亦給全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q39",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 39,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Transverse ligament of knee",
-    "zh": "膝橫韌帶",
-    "img": "images/m106_final_q77_1.jpg",
-    "dispute": "全對：Transverse knee lig.、transverse genicular lig.；全錯：transverse popliteal lig.、transverse lig. of femur、transverse lig.（漏寫 knee）、intermeniscal lig.、interpatellar lig.、Transverse acetabular lig.、transverse meniscal ligament、transverse meniscus lig.、infrapatellar synovial fold",
-    "warn": "⚠️ 本題有極嚴格的命名地雷！師長僅接受 Transverse ligament of knee、Transverse knee lig. 與 transverse genicular lig.；若自創寫成看似合理的 intermeniscal lig.、transverse meniscal lig.、誤植部位的 transverse popliteal / acetabular lig.，或漏寫 knee 只寫 transverse lig.，一律全錯不給分！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q40",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 40,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Parotid gland",
-    "zh": "腮腺（耳下腺）",
-    "img": "images/m106_final_q79_1.jpg",
-    "dispute": "全錯：Masseter、medial pterygoid、messeter",
-    "warn": "矢狀切面最常將粉紅線內的「腮腺」與緊鄰左側（前方）的「咬肌（Masseter）」或更深層的「內翼肌（Medial pterygoid）」搞混！辨認關鍵看質地：肌肉有整齊的「斜行羽狀肌纖維束條紋」，而腮腺是無方向性的「多角形小葉蜂窩狀腺體」且正對外耳道下方。依爭議標準，寫成 Masseter 或 medial pterygoid 一律全錯！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q41",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 41,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Circumflex fibular artery",
-    "zh": "旋腓骨動脈",
-    "img": "images/m106_final_q81_1.jpg",
-    "dispute": "全對：circumflex fibular br. of posterior tibial a.；全錯：Lateral inferior genicular a.、inferior lateral genicular a.、medial calcaneal a.",
-    "warn": "膝後外側上下兩條水平動脈極易混淆：位置較高、發自膕動脈並繞過腓骨小頭上方關節線的是 Inferior lateral genicular a.；位置較低、在比目魚肌起點附近發自後／前脛動脈並繞行「腓骨頸」的才是 Circumflex fibular a.。依爭議標準，寫成下外膝動脈或內側跟骨動脈皆全錯；寫成 circumflex fibular br. of posterior tibial a. 可給全對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q42",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 42,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Medial calcaneal nerve",
-    "zh": "內側跟骨神經",
-    "img": "images/m106_final_q83_1.jpg",
-    "dispute": "全對：medial calcaneal br. of tibial n.（原文作 cacaneal）；半對：Medial calcaneal a.、calcaneal br. of tibial n.（漏寫 medial）、medial calcaneal br. of posterior tibial a.（原文作 cacaneal，誤寫為動脈）；全錯：calcaneal br.、Medial plantar n.",
-    "warn": "本題給分規範極細：寫 medial calcaneal br. of tibial n. 可給全對；但漏寫 medial（只寫 calcaneal br. of tibial n.）或把神經誤寫成動脈（Medial calcaneal a.）僅給半對；若漏掉源頭只寫 calcaneal br. 或誤寫為足底主支 Medial plantar n. 則一律全錯！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q43",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 43,
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "ans": "Posterior septal branch of sphenopalatine artery",
-    "zh": "蝶腭動脈後鼻中隔支",
-    "img": "images/m106_final_q85_1.jpg",
-    "dispute": "全對：posterior nasal septum br. of sphenopalatine a.、Septal br. of sphenopalatine a.、nasal septal br. of sphenopalatine a.；半對：sphenopalatine a.、sphenopalatine a., post. lat. nasal br.、sphenopalatine a. (posterior nasal br.)；全錯：nasal br. of sphenopalatine a.",
-    "warn": "⚠️ 題卡標有「Be Specific」，務必寫出「鼻中隔分支（Septal br. / Post. septal br.）＋ of sphenopalatine a.」才給全對！只寫主幹 sphenopalatine a. 或誤寫為外側鼻支（post. lat. nasal br.）僅給半對；若寫成含糊的 nasal br. of sphenopalatine a.（缺 septal）更會判全錯！另注意同路的神經名為 Nasopalatine n.，別將動神經寫反。",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_final_q44",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 44,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Mesometrium",
-    "zh": "子宮繫膜（闊韌帶之子宮繫膜部）",
-    "img": "images/m106_final_q87_1.jpg",
-    "dispute": "半對：mesouterine of broad lig.、broad lig. of uterus；全錯：cardinal lig.、mesovarium（原文作 mesovatium）",
-    "warn": "⚠️ 題卡標示「Be Specific」，考的是子宮闊韌帶的特定分區！若只寫大範圍的 broad lig. of uterus 或生造字 mesouterine of broad lig. 僅給半對；誤寫成子宮底部的橫向韌帶 cardinal lig. 或懸吊卵巢的 mesovarium 一律全錯不給分！",
-    "beSpecific": true
-  },
-  {
-    "cardId": "m106_final_q45",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 45,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Uterine artery",
-    "zh": "子宮動脈",
-    "img": "images/m106_final_q89_1.jpg",
-    "dispute": "半對：vaginal a.",
-    "warn": "骨盆側壁與子宮旁最容易將「子宮動脈」與其正下方平行走向陰道側壁的「陰道動脈（Vaginal a.）」混淆：分辨關鍵是看終點走向——子宮動脈直接抵近「子宮頸／子宮體交界外側緣」並貼著子宮壁發出捲曲分支；陰道動脈則較低且直接走往陰道壁。依爭議標準，寫成 vaginal a. 僅給半對！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q46",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 46,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Superficial transverse perineal muscle",
-    "zh": "淺會陰橫肌",
-    "img": "images/m106_final_q91_1.jpg",
-    "dispute": "全對：superficial transverse perineal m.、superficial transverse perineal、superficial perineal transverse m.；半對：transverse perineal m.（漏寫 superficial 給半對）；全錯：superficial br. of internal pudendal a.、perineal n.",
-    "warn": "淺會陰隙三條肌肉全靠走向分辨：縱行包覆前庭／尿道球是 Bulbospongiosus，斜貼恥骨弓是 Ischiocavernosus，只有橫向從會陰體拉向坐骨粗隆的是 Superficial transverse perineal m.。依爭議標準，漏寫 superficial 僅給半對；若錯認成旁邊的會陰神經或內陰部動脈淺支則全錯！",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q47",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 47,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Plantar interosseous muscle",
-    "zh": "蹠側骨間肌",
-    "img": "images/m106_final_q93_1.jpg",
-    "dispute": "半對：interosseous muscle（漏寫 plantar）、dorsal interosseous",
-    "warn": "此處常與背側的 Dorsal interosseous 混淆：先確認這是已剝除屈肌群的「足底深層面」，貼在 3–5 蹠骨腹內側的就是蹠側骨間肌。註：原題雖曾註記 (4th) 對應第 4 蹠骨間隙，但足部標準只有 3 條蹠側骨間肌，答題寫 Plantar interosseous muscle 最安全；依爭議標準，漏寫 plantar 或寫 dorsal interosseous 皆僅給半對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q48",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 48,
-    "region": "ll",
-    "regionLabel": "下肢",
-    "ans": "Medial sural cutaneous nerve",
-    "zh": "內側腓腸皮神經",
-    "img": "images/m106_final_q95_1.jpg",
-    "dispute": "半對：Medial sural n.（漏寫 cutaneous）、Medial cutaneous n.（漏寫 sural）；全錯：sural communicating n.、small saphenous v.、sural n.",
-    "warn": "⚠️ 腓腸皮神經的分段命名是跑台極常扣分的陷阱！在膕窩剛從脛神經分出、尚未匯合外側交通支前，必須寫全 Medial sural cutaneous nerve；若搶快寫下段匯合後的 sural n.、寫成外側的 sural communicating n. 或伴行的 small saphenous v. 一律全錯！漏寫 cutaneous 或 sural 僅給半對。",
-    "beSpecific": false
-  },
-  {
-    "cardId": "m106_final_q50",
-    "examId": "m106_final",
-    "examLabel": "M106 期末跑台",
-    "qNum": 50,
-    "region": "pelvis",
-    "regionLabel": "骨盆與會陰",
-    "ans": "Anococcygeal ligament",
-    "zh": "肛尾韌帶（肛尾體）",
-    "img": "images/m106_final_q99_1.jpg",
-    "dispute": "全錯：Puborectalis、levator ani、internal anal sphincter、sacrorectal lig.、external anal sphincter、rectosacral lig.",
-    "warn": "此處極易與周邊的提肛肌（Levator ani／Puborectalis）、內外肛門括約肌混淆，也有人自創不存在的 sacrorectal / rectosacral lig.。記住藍線綁在「正中線連接尾骨尖端與肛管後壁」的纖維帶，寫 Anococcygeal ligament（或 body）才給分；依爭議標準，寫成上述任何肌肉或自創韌帶一律全錯！",
-    "beSpecific": false
-  }
-];
+  // =========================================================
+  // 1. 動態產生 window.DISPUTE_RULES（歷屆爭議給分與 Be Specific 速查表）
+  // =========================================================
+  var disputeRules = [];
+  cards.forEach(function (c) {
+    var dText = cleanText(c.dispute);
+    var wText = cleanText(c.warn);
+    var beSpec = hasBeSpecificFlag(c);
+    var strictRule = hasStrictRuleFlag(c);
 
-window.PK_GROUPS = [
-  {
-    "id": "pk_neck_plexus",
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "title": "頸神經叢淺支雙胞胎：耳大神經 vs 枕小神經",
-    "summary": "兩者皆自胸鎖乳突肌（SCM）後緣中點（Erb's point）穿出，靠「有沒有跨過肌肉表面」一秒分勝負。",
-    "items": [
-      {
-        "cardId": "m106_mid_q29",
-        "examLabel": "M106 期中跑台",
-        "qNum": 29,
-        "label": "耳大神經 (Great auricular nerve)",
-        "en": "Great auricular nerve",
-        "zh": "耳大神經",
-        "img": "images/m106_mid_q29_1.jpg",
-        "clue": "垂直向上「斜跨過 SCM 表面」直奔耳垂與腮腺區，常緊貼外頸靜脈後方。"
-      },
-      {
-        "cardId": "m106_mid_q06",
-        "examLabel": "M106 期中跑台",
-        "qNum": 6,
-        "label": "枕小神經 (Lesser occipital nerve)",
-        "en": "Lesser occipital nerve",
-        "zh": "枕小神經",
-        "img": "images/m106_mid_q06_1.jpg",
-        "clue": "「不跨過肌面」，而是乖乖貼著 SCM 後緣一路往上爬向耳後與枕部皮膚。"
+    if (!dText && !beSpec) return;
+
+    var finalDispute = dText ||
+      "現場號碼牌標註「Be Specific」：須精確寫出完整構造名稱，不可只寫大類總稱。";
+
+    disputeRules.push({
+      cardId: c.id,
+      img: firstImg(c),
+      examId: c.examId,
+      examLabel: c.examLabel || c.examId,
+      qNum: c.qNum,
+      region: c.region,
+      regionLabel: c.regionLabel || c.region,
+      ans: c.ans,
+      zh: c.zh || "",
+      dispute: finalDispute,
+      warn: wText,
+      beSpecific: beSpec || strictRule
+    });
+  });
+
+  // =========================================================
+  // 2. 動態產生 window.MUST_KNOW（S 級零容忍陷阱 + A 級高頻核心）
+  // =========================================================
+  var grouped = {};
+  var groupList = [];
+  cards.forEach(function (c, idx) {
+    var gk = groupKeyForCard(c);
+    if (!gk) return;
+    if (!grouped[gk]) {
+      grouped[gk] = { key: gk, cards: [], firstIdx: idx };
+      groupList.push(grouped[gk]);
+    }
+    grouped[gk].cards.push(c);
+  });
+
+  function pickRepresentative(arr) {
+    var best = arr[0];
+    var bestScore = -1;
+    arr.forEach(function (c) {
+      var score = 0;
+      if (firstImg(c)) score += 20;
+      if (hasBeSpecificFlag(c)) score += 12;
+      if (cleanText(c.dispute)) score += 6;
+      if (cleanText(c.warn)) score += 4;
+      if (c.steps && c.steps.length >= 2) score += 2;
+      if (score >= bestScore) {
+        bestScore = score;
+        best = c;
       }
-    ]
-  },
-  {
-    "id": "pk_laryngeal_n",
-    "region": "head_neck",
-    "regionLabel": "頭頸部 / 胸腔",
-    "title": "喉部迷走分支對決：喉內神經 vs 左喉返神經",
-    "summary": "兩者皆出自迷走神經（CN X），一個在上頸部鑽進薄膜、一個在胸腔繞過主動脈弓折返向上。",
-    "items": [
-      {
-        "cardId": "m106_mid_q08",
-        "examLabel": "M106 期中跑台",
-        "qNum": 8,
-        "label": "喉內神經 (Internal laryngeal nerve)",
-        "en": "Internal laryngeal nerve",
-        "zh": "喉內神經",
-        "img": "images/m106_mid_q08_1.jpg",
-        "clue": "位在頸動脈三角深層，與上喉動脈並肩「一頭鑽進甲狀舌骨膜」管聲帶上感覺。"
-      },
-      {
-        "cardId": "m106_mid_q09",
-        "examLabel": "M106 期中跑台",
-        "qNum": 9,
-        "label": "喉返神經 (Recurrent laryngeal nerve)",
-        "en": "Recurrent laryngeal nerve",
-        "zh": "喉返神經",
-        "img": "images/m106_mid_q09_1.jpg",
-        "clue": "位在胸腔上縱膈，呈經典 U 形「鉤過主動脈弓下緣」回頭往上爬入氣管食道溝。"
-      }
-    ]
-  },
-  {
-    "id": "pk_stylo_muscles",
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "title": "莖突肌群雙雄：莖突咽肌 vs 莖突舌肌",
-    "summary": "起點都是顳骨莖突，看「終點插去哪裡」與「支配腦神經（IX vs XII）」直接秒殺。",
-    "items": [
-      {
-        "cardId": "m106_final_q12",
-        "examLabel": "M106 期末跑台",
-        "qNum": 12,
-        "label": "莖突咽肌 (Stylopharyngeus muscle)",
-        "en": "Stylopharyngeus muscle",
-        "zh": "莖突咽肌",
-        "img": "images/m106_final_q23_1.jpg",
-        "clue": "最深層，幾乎垂直斜向內下鑽入上、中咽縮肌縫隙；唯一由 CN IX 支配的咽肌。"
-      },
-      {
-        "cardId": "m106_final_q29",
-        "examLabel": "M106 期末跑台",
-        "qNum": 29,
-        "label": "莖突舌肌 (Styloglossus muscle)",
-        "en": "Styloglossus muscle",
-        "zh": "莖突舌肌",
-        "img": "images/m106_final_q57_1.jpg",
-        "clue": "最往前下方斜行，直接插進舌頭後側緣拉舌向後上；由 CN XII 支配的外在舌肌。"
-      }
-    ]
-  },
-  {
-    "id": "pk_hyoid_muscles",
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "title": "舌骨肌群三視角：頦舌骨肌 vs 甲狀舌骨肌 vs 肩胛舌骨肌",
-    "summary": "口底、前頸深層、甚至從背部都能考！記住位置層次與特殊神經支配（C1 搭 CN XII vs 頸神經袢）。",
-    "items": [
-      {
-        "cardId": "m106_mid_q04",
-        "examLabel": "M106 期中跑台",
-        "qNum": 4,
-        "label": "頦舌骨肌 (Geniohyoid muscle)",
-        "en": "Geniohyoid muscle",
-        "zh": "頦舌骨肌",
-        "img": "images/m106_mid_q04_1.jpg",
-        "clue": "口底翻開下頷舌骨肌後，正中線旁兩條平行縱走細帶；由 C1 隨 CN XII 支配。"
-      },
-      {
-        "cardId": "m106_mid_q07",
-        "examLabel": "M106 期中跑台",
-        "qNum": 7,
-        "label": "甲狀舌骨肌 (Thyrohyoid muscle)",
-        "en": "Thyrohyoid muscle",
-        "zh": "甲狀舌骨肌",
-        "img": "images/m106_mid_q07_1.jpg",
-        "clue": "前頸撥開胸骨舌骨肌後，深層上段連接舌骨與甲狀軟骨的短矩形肌；亦由 C1 隨 CN XII 支配。"
-      },
-      {
-        "cardId": "m106_mid_q21",
-        "examLabel": "M106 期中跑台",
-        "qNum": 21,
-        "label": "肩胛舌骨肌 (Omohyoid muscle)",
-        "en": "Omohyoid muscle",
-        "zh": "肩胛舌骨肌",
-        "img": "images/m106_mid_q21_1.jpg",
-        "clue": "本題從「俯臥背部」考起點！細扁如緞帶附著在肩胛骨上緣肩胛切跡旁，由頸神經袢支配。"
-      }
-    ]
-  },
-  {
-    "id": "pk_cn12_ansa",
-    "region": "head_neck",
-    "regionLabel": "頭頸部",
-    "title": "前頸神經辨認：舌下神經 vs 頸神經袢",
-    "summary": "一個在領角下方走舌骨舌肌淺面入舌底，一個直接趴在內頸靜脈前壁繞成 U 形環。",
-    "items": [
-      {
-        "cardId": "m106_mid_q24",
-        "examLabel": "M106 期中跑台",
-        "qNum": 24,
-        "label": "舌下神經 (Hypoglossal nerve)",
-        "en": "Hypoglossal nerve",
-        "zh": "舌下神經",
-        "img": "images/m106_mid_q24_1.jpg",
-        "clue": "下頷下三角內粗白實心主幹，跨過舌骨舌肌淺面、於二腹肌中間腱稍上方往前鑽入舌底。"
-      },
-      {
-        "cardId": "m106_mid_q25",
-        "examLabel": "M106 期中跑台",
-        "qNum": 25,
-        "label": "頸神經袢 (Ansa cervicalis)",
-        "en": "Ansa cervicalis",
-        "zh": "頸神經袢",
-        "img": "images/m106_mid_q25_1.jpg",
-        "clue": "前頸部直接貼附於「內頸靜脈前壁表面」形成細白 U 形迴環，往內側發出細支入舌骨下帶狀肌。"
-      }
-    ]
-  },
-  {
-    "id": "pk_petrous_nerves",
-    "region": "head_neck",
-    "regionLabel": "頭頸部 / 神經",
-    "title": "顳骨岩部三條神經：前庭耳蝸神經 vs 顏面神經（骨管內） vs 大岩神經",
-    "summary": "顱底最常連環爆的區域！先分「還沒進洞（後顱窩）」vs「鑿開岩骨管內」vs「趴在岩骨前表面硬腦膜下」。",
-    "items": [
-      {
-        "cardId": "m106_mid_q05",
-        "examLabel": "M106 期中跑台",
-        "qNum": 5,
-        "label": "前庭耳蝸神經 (Vestibulocochlear nerve)",
-        "en": "Vestibulocochlear nerve",
-        "zh": "前庭耳蝸神經",
-        "img": "images/m106_mid_q05_1.jpg",
-        "clue": "後顱窩岩骨後壁最上方孔洞（內聽道）開口內偏後下方較粗神經束（CN VIII）。"
-      },
-      {
-        "cardId": "m106_final_q15",
-        "examLabel": "M106 期末跑台",
-        "qNum": 15,
-        "label": "顏面神經 (Facial nerve)",
-        "en": "Facial nerve",
-        "zh": "顏面神經",
-        "img": "images/m106_final_q29_1.jpg",
-        "clue": "中顱窩鑿開岩骨頂壁後，在水平骨槽正中央水平穿行的顏面神經主幹（CN VII）。"
-      },
-      {
-        "cardId": "m106_final_q05",
-        "examLabel": "M106 期末跑台",
-        "qNum": 5,
-        "label": "大岩神經 (Greater petrosal nerve)",
-        "en": "Greater petrosal nerve",
-        "zh": "大岩神經",
-        "img": "images/m106_final_q09_1.jpg",
-        "clue": "自大岩神經裂孔鑽出後，貼在「未鑿開岩骨前表面硬腦膜下」斜向破裂孔的扁細白索。"
-      }
-    ]
-  },
-  {
-    "id": "pk_obturator_family",
-    "region": "pelvis",
-    "regionLabel": "骨盆 / 下肢",
-    "title": "閉孔家族三連考：閉孔神經 vs 閉孔內肌神經 vs 閉孔外肌",
-    "summary": "名字全都有 Obturator，但一個在骨盆前側奔閉孔管、一個在臀深部繞坐骨棘、一個藏在恥骨肌正下方。",
-    "items": [
-      {
-        "cardId": "m106_mid_q46",
-        "examLabel": "M106 期中跑台",
-        "qNum": 46,
-        "label": "閉孔神經 (Obturator nerve)",
-        "en": "Obturator nerve",
-        "zh": "閉孔神經",
-        "img": "images/m106_mid_q46_1.jpg",
-        "clue": "仰臥骨盆側壁，貼壁前傾直奔閉孔管穿向大腿內收肌群的圓實白色神經主幹。"
-      },
-      {
-        "cardId": "m106_mid_q47",
-        "examLabel": "M106 期中跑台",
-        "qNum": 47,
-        "label": "閉孔內肌神經 (Nerve to obturator internus)",
-        "en": "Nerve to obturator internus",
-        "zh": "閉孔內肌神經",
-        "img": "images/m106_mid_q47_1.jpg",
-        "clue": "俯臥臀深部，在陰部神經「外側」繞過坐骨棘根部入坐骨小孔支配閉孔內肌與上孖肌。"
-      },
-      {
-        "cardId": "m106_mid_q32",
-        "examLabel": "M106 期中跑台",
-        "qNum": 32,
-        "label": "閉孔外肌 (Obturator externus muscle)",
-        "en": "Obturator externus muscle",
-        "zh": "閉孔外肌",
-        "img": "images/m106_mid_q32_1.jpg",
-        "clue": "仰臥大腿前內側最深層，把恥骨肌切斷掀開後，緊貼閉孔膜外側面斜向上外的扇形肌。"
-      }
-    ]
-  },
-  {
-    "id": "pk_post_leg",
-    "region": "ll",
-    "regionLabel": "下肢",
-    "title": "小腿深後側生死局：膕肌（切面） vs 脛骨後肌（立體）",
-    "summary": "跑台把這兩塊搞混直接全錯！切面看高度（有沒有骨間膜）、立體看位置（在膝後上三角 vs 小腿中段骨間膜）。",
-    "items": [
-      {
-        "cardId": "m106_final_q16",
-        "examLabel": "M106 期末跑台",
-        "qNum": 16,
-        "label": "膕肌 (Popliteus muscle)",
-        "en": "Popliteus muscle",
-        "zh": "膕肌",
-        "img": "images/m106_final_q31_1.jpg",
-        "clue": "小腿近端橫切面：見大塊海綿骨脛骨且「尚無骨間膜」，緊貼脛骨平坦背面、在血管正前方。"
-      },
-      {
-        "cardId": "m106_final_q37",
-        "examLabel": "M106 期末跑台",
-        "qNum": 37,
-        "label": "脛骨後肌 (Tibialis posterior muscle)",
-        "en": "Tibialis posterior muscle",
-        "zh": "脛骨後肌",
-        "img": "images/m106_final_q73_1.jpg",
-        "clue": "小腿中段深後室掀開比目魚肌後，正位居脛神經正深面、夾在脛腓骨與骨間膜正中央。"
-      }
-    ]
-  },
-  {
-    "id": "pk_knee_lig",
-    "region": "ll",
-    "regionLabel": "下肢",
-    "title": "膝關節前後韌帶對決：膝橫韌帶 vs 斜膕韌帶",
-    "summary": "一前一後、命名評分都超級嚴格，切忌自創名詞或把 ligament 寫成 tendon。",
-    "items": [
-      {
-        "cardId": "m106_final_q39",
-        "examLabel": "M106 期末跑台",
-        "qNum": 39,
-        "label": "膝橫韌帶 (Transverse ligament of knee)",
-        "en": "Transverse ligament of knee",
-        "zh": "膝橫韌帶",
-        "img": "images/m106_final_q77_1.jpg",
-        "clue": "打開膝關節「前囊」，水平橫跨連結內外半月板前角的細白帶（不可寫 intermeniscal lig.）。"
-      },
-      {
-        "cardId": "m106_final_q32",
-        "examLabel": "M106 期末跑台",
-        "qNum": 32,
-        "label": "斜膕韌帶 (Oblique popliteal ligament)",
-        "en": "Oblique popliteal ligament",
-        "zh": "斜膕韌帶",
-        "img": "images/m106_final_q63_1.jpg",
-        "clue": "膝關節「後方膕窩深處」，由半膜肌腱反折延伸斜跨關節囊背面的厚實纖維帶（勿寫 tendon）。"
-      }
-    ]
-  },
-  {
-    "id": "pk_abd_nerves",
-    "region": "abdomen",
-    "regionLabel": "腹腔",
-    "title": "後腹壁與腹股溝神經：肋下神經 vs 髂腹股溝神經",
-    "summary": "兩條常被綁混的體壁神經，靠「高位貼腎臟（T12）」vs「低位趴在精索前外側表面出淺環（L1）」一眼秒分。",
-    "items": [
-      {
-        "cardId": "m106_mid_q48",
-        "examLabel": "M106 期中跑台",
-        "qNum": 48,
-        "label": "肋下神經 (Subcostal nerve)",
-        "en": "Subcostal nerve",
-        "zh": "肋下神經",
-        "img": "images/m106_mid_q48_1.jpg",
-        "clue": "後腹壁腰方肌表面最上位（T12），緊貼腎臟後方斜越腰方肌筋膜走出。"
-      },
-      {
-        "cardId": "m106_mid_q50",
-        "examLabel": "M106 期中跑台",
-        "qNum": 50,
-        "label": "髂腹股溝神經 (Ilioinguinal nerve)",
-        "en": "Ilioinguinal nerve",
-        "zh": "髂腹股溝神經",
-        "img": "images/m106_mid_q50_1.jpg",
-        "clue": "腹股溝淺環出口處，直接貼在精索「前外側表層」下行至陰囊前壁（與精索內生殖支區分）。"
-      }
-    ]
-  },
-  {
-    "id": "pk_forearm_ext",
-    "region": "back_ul",
-    "regionLabel": "背部與上肢",
-    "title": "前臂與手背橈尺側辨位：肱橈肌 vs 伸拇短肌 vs 尺側伸腕肌",
-    "summary": "抓準「拇指＝橈側、FDP 包圍小骨＝尺骨」兩大原則，立體與橫切面通通不會左右搞反。",
-    "items": [
-      {
-        "cardId": "m106_final_q19",
-        "examLabel": "M106 期末跑台",
-        "qNum": 19,
-        "label": "肱橈肌 (Brachioradialis muscle)",
-        "en": "Brachioradialis muscle",
-        "zh": "肱橈肌",
-        "img": "images/m106_final_q37_1.jpg",
-        "clue": "前臂最外側淺層長肌，中段轉為扁白肌腱「止於橈骨莖突、不跨腕關節」。"
-      },
-      {
-        "cardId": "m106_final_q08",
-        "examLabel": "M106 期末跑台",
-        "qNum": 8,
-        "label": "伸拇短肌 (Extensor pollicis brevis muscle)",
-        "en": "Extensor pollicis brevis muscle",
-        "zh": "伸拇短肌",
-        "img": "images/m106_final_q15_1.jpg",
-        "clue": "手腕背側鼻煙盒橈側邊界，平行 APL 跨腕走向拇指近節指骨（非陡斜繞 Lister 結節的 EPL）。"
-      },
-      {
-        "cardId": "m106_final_q24",
-        "examLabel": "M106 期末跑台",
-        "qNum": 24,
-        "label": "尺側伸腕肌 (Extensor carpi ulnaris muscle)",
-        "en": "Extensor carpi ulnaris muscle",
-        "zh": "尺側伸腕肌",
-        "img": "images/m106_final_q47_1.jpg",
-        "clue": "前臂中段橫切面：先找被大塊 FDP 環抱的尺骨，背側緊貼尺骨皮下的扁窄小肌即是 ECU。"
-      }
-    ]
-  },
-  {
-    "id": "pk_cns_vessels",
-    "region": "neuro",
-    "regionLabel": "神經與腦部",
-    "title": "中樞神經腹面血管雙星：前脊髓動脈 vs 後下小腦動脈（PICA）",
-    "summary": "兩者都與椎動脈息息相關：一條是左右匯成單一正中線下走脊髓，一條自椎動脈往外後繞行延髓赴小腦。",
-    "items": [
-      {
-        "cardId": "m106_final_q26",
-        "examLabel": "M106 期末跑台",
-        "qNum": 26,
-        "label": "前脊髓動脈 (Anterior spinal artery)",
-        "en": "Anterior spinal artery",
-        "zh": "前脊髓動脈",
-        "img": "images/m106_final_q51_1.jpg",
-        "clue": "脊髓腹側面正中央前正中裂內「單獨一條」縱走暗色血管（背側後脊髓動脈則為左右成對）。"
-      },
-      {
-        "cardId": "m106_final_q27",
-        "examLabel": "M106 期末跑台",
-        "qNum": 27,
-        "label": "後下小腦動脈 (Posterior inferior cerebellar artery)",
-        "en": "Posterior inferior cerebellar artery",
-        "zh": "後下小腦動脈",
-        "img": "images/m106_final_q53_1.jpg",
-        "clue": "腦底延髓兩側，直接自「椎動脈」發出並向後彎繞小腦下部的最大分支（AICA 則發自基底動脈）。"
-      }
-    ]
+    });
+    return best;
   }
-];
+
+  function extractCue(c) {
+    var steps = Array.isArray(c.steps) ? c.steps : [];
+    var raw = steps[1] || steps[2] || steps[0] || "";
+    return truncate(stripStepHeader(raw), 95);
+  }
+
+  function extractTrap(c, groupCards) {
+    var d = cleanText(c.dispute);
+    var w = cleanText(c.warn);
+    if (!d) {
+      for (var i = 0; i < groupCards.length; i++) {
+        if (cleanText(groupCards[i].dispute)) {
+          d = cleanText(groupCards[i].dispute);
+          break;
+        }
+      }
+    }
+    if (d && w) {
+      return truncate(d + " " + w, 118);
+    }
+    return truncate(w || d || "考場高頻構造，務必寫準完整英文拼字與左右/前後方位詞。", 118);
+  }
+
+  function buildFreqLabel(groupCards, isBeSpec) {
+    var count = groupCards.length;
+    if (count >= 2) {
+      var refs = groupCards.map(function (c) {
+        return (c.examLabel || c.examId) + " Q" + pad2(c.qNum);
+      });
+      var base = "歷屆出現 " + count + " 次（" + refs.join("、") + "）";
+      return isBeSpec ? (base + " · ⚡ Be Specific") : base;
+    }
+    if (isBeSpec) return "⚡ 現場 Be Specific 零容忍陷阱";
+    return "⚖️ 高風險給分地雷";
+  }
+
+  var tierSCandidates = [];
+  var tierACandidates = [];
+  var fallbackSingleByRegion = {};
+
+  groupList.forEach(function (g) {
+    var arr = g.cards;
+    var count = arr.length;
+    var examSet = {};
+    arr.forEach(function (c) { examSet[c.examId] = true; });
+    var distinctExams = Object.keys(examSet).length;
+
+    var isBeSpec = arr.some(hasBeSpecificFlag);
+    var hasHarshDispute = arr.some(function (c) {
+      return /全錯|0\s*分|零分|不給分|扣分|半對/.test(c.dispute || "");
+    });
+    var hasStrongTrap = arr.some(function (c) {
+      return /雙胞胎|大魔王|致命|頭號|零容忍|必考|陷阱|拼字|搞混|誤認/.test((c.warn || "") + " " + (c.dispute || ""));
+    });
+    var rep = pickRepresentative(arr);
+
+    var entry = {
+      cardId: rep.id,
+      img: firstImg(rep),
+      tier: "A",
+      examLabel: rep.examLabel || rep.examId,
+      qNum: rep.qNum,
+      region: rep.region,
+      regionLabel: rep.regionLabel || rep.region,
+      en: rep.ans,
+      zh: rep.zh || "",
+      freq: buildFreqLabel(arr, isBeSpec),
+      cue: extractCue(rep),
+      trap: extractTrap(rep, arr),
+      _count: count,
+      _distinctExams: distinctExams,
+      _beSpec: isBeSpec ? 1 : 0,
+      _score: (distinctExams * 10) + (count * 5) + (isBeSpec ? 15 : 0) + (hasHarshDispute ? 6 : 0) + (hasStrongTrap ? 4 : 0)
+    };
+
+    if (distinctExams >= 3 || isBeSpec || (distinctExams >= 2 && hasHarshDispute)) {
+      entry.tier = "S";
+      tierSCandidates.push(entry);
+    } else if (count >= 2) {
+      entry.tier = "A";
+      tierACandidates.push(entry);
+    } else if (hasHarshDispute && hasStrongTrap) {
+      var r = rep.region || "other";
+      if (!fallbackSingleByRegion[r]) fallbackSingleByRegion[r] = [];
+      fallbackSingleByRegion[r].push(entry);
+    }
+  });
+
+  // 確保每個分區（特別是胸腔、腹腔等跨屆重複較少者）在 A 級都有精選高風險地雷覆蓋
+  Object.keys(fallbackSingleByRegion).forEach(function (reg) {
+    var existingInReg = tierSCandidates.filter(function (x) { return x.region === reg; }).length +
+      tierACandidates.filter(function (x) { return x.region === reg; }).length;
+    var need = Math.max(4, 10 - existingInReg);
+    var pool = fallbackSingleByRegion[reg].sort(function (a, b) {
+      return (b._score - a._score) || (a.qNum - b.qNum);
+    });
+    pool.slice(0, need).forEach(function (item) {
+      item.tier = "A";
+      tierACandidates.push(item);
+    });
+  });
+
+  function sortMust(a, b) {
+    return (b._distinctExams - a._distinctExams) ||
+      (b._count - a._count) ||
+      (b._beSpec - a._beSpec) ||
+      ((REGION_ORDER[a.region] || 99) - (REGION_ORDER[b.region] || 99)) ||
+      (a.qNum - b.qNum);
+  }
+
+  tierSCandidates.sort(sortMust);
+  tierACandidates.sort(sortMust);
+
+  var mustKnow = tierSCandidates.concat(tierACandidates).map(function (m) {
+    return {
+      cardId: m.cardId,
+      img: m.img,
+      tier: m.tier,
+      examLabel: m.examLabel,
+      qNum: m.qNum,
+      region: m.region,
+      regionLabel: m.regionLabel,
+      en: m.en,
+      zh: m.zh,
+      freq: m.freq,
+      cue: m.cue,
+      trap: m.trap
+    };
+  });
+
+  // =========================================================
+  // 3. 動態配對 window.PK_GROUPS（跨屆雙胞胎／多胞胎大體對照 PK 區）
+  //    會自動從目前載入的所有題庫（含 M106）配對真實題卡與照片
+  // =========================================================
+  var PK_TEMPLATES = [
+    // ---------- 頭頸部 ----------
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "喉部三大神經：喉內 vs. 喉返 vs. 喉下神經",
+      summary: "秒分界線：穿「甲狀舌骨膜」入喉管上方感覺＝Internal laryngeal n.；在「氣管食道溝」上行尚未入喉＝Recurrent laryngeal n.；穿過下咽縮肌下緣入喉後改名＝Inferior laryngeal n.。",
+      slots: [
+        { match: /^internal laryngeal nerve/i, clue: "伴隨喉上動脈穿過甲狀舌骨膜，負責聲帶以上喉黏膜感覺。" },
+        { match: /^(right |left )?recurrent laryngeal nerve/i, clue: "沿氣管食道溝上行（右側繞鎖骨下動脈、左側繞主動脈弓），尚未進入喉部。" },
+        { match: /^inferior laryngeal nerve/i, clue: "喉返神經穿過下咽縮肌下緣進入喉後肌群（環甲關節後方）後的改名終末段。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "中耳鼓室雙胞胎：鼓索神經 vs. 鼓膜張肌肌腱",
+      summary: "兩者皆橫越中耳鼓室並貼近錘骨柄：Chorda tympani 呈柔和弧線夾在錘骨柄與砧骨長腳之間；Tensor tympani tendon 則是從匙狀突急轉 90 度向外拉住錘骨柄上端的白色短腱。",
+      slots: [
+        { match: /^chorda tympani/i, clue: "源自顏面神經（CN VII），橫跨錘骨柄內面與砧骨長腳之間，傳遞舌前 2/3 味覺與副交感纖維。" },
+        { match: /^tensor tympani/i, clue: "源自 V3 支配，白色細腱由匙狀突急轉 90° 附著於錘骨柄上端，拉緊鼓膜防巨響。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "眼眶睫神經三兄弟：鼻睫 vs. 長睫 vs. 短睫神經",
+      summary: "分流關鍵看「有沒有經過睫狀神經節」：Nasociliary n. 是跨視神經上方的 V1 主幹；Long ciliary n. 直接由鼻睫發出不經神經節；Short ciliary n. 則是從睫狀神經節成束包圍視神經穿入眼球後極。",
+      slots: [
+        { match: /^nasociliary nerve/i, clue: "V1 主幹分支，在眼眶內由外向內斜跨視神經上方走往眶內側壁。" },
+        { match: /^long ciliary nerve/i, clue: "直接發自鼻睫神經（繞過睫狀神經節），攜帶角膜感覺與瞳孔擴大肌交感纖維。" },
+        { match: /^short ciliary nerve/i, clue: "自睫狀神經節向前發出多條細絲，成束環繞視神經後極穿入鞏膜。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "口底與舌骨上肌層：二腹肌 vs. 下頜舌骨肌 vs. 舌骨舌肌",
+      summary: "由淺到深分層記憶：最淺為二腹肌（前腹＋中間腱＋後腹）；中層形成口底吊床並遮蓋下層的是下頜舌骨肌（Mylohyoid）；最深層呈四方形、外側走舌下神經而深面走舌動脈的是舌骨舌肌（Hyoglossus）。",
+      slots: [
+        { match: /^digastric muscle.*anterior|^anterior belly of digastric/i, clue: "位居口底最淺層、貼於下頜舌骨肌下方，V3 下頜舌骨神經支配。" },
+        { match: /^posterior belly of digastric|^digastric muscle.*posterior/i, clue: "起自乳突切跡斜向前下，與莖突舌骨肌並列，由顏面神經 CN VII 支配。" },
+        { match: /^digastric muscle.*intermediate/i, clue: "纖維滑車錨定於舌骨體與大角交界，是前後腹交會轉折的銀白肌腱。" },
+        { match: /^mylohyoid( muscle)?$/i, clue: "構成口底肌性吊床，左右纖維匯於正中縫，上方藏舌下腺與舌神經。" },
+        { match: /^hyoglossus/i, clue: "四方形深層舌外肌，表面緊貼舌下神經（CN XII），深面夾行舌動脈。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "鼻腔外側壁與開口：篩泡 vs. 中篩竇開口 vs. 蝶篩隱窩",
+      summary: "看針尖插在「凸面」還是「凹洞」：插在光滑圓隆本體多考 Ethmoidal bulla；針尖明確探入篩泡上小孔則考 Opening of middle ethmoidal sinus；上鼻甲後上方的小凹槽則是蝶竇開口處 Sphenoethmoidal recess。",
+      slots: [
+        { match: /^ethmoidal bulla/i, clue: "掀開中鼻甲後最顯眼的光滑圓凸隆起本體（內含中篩竇氣房）。" },
+        { match: /^opening of middle ethmoidal/i, clue: "針尖直接探入篩泡表面／上緣的小孔開口，務必寫出 opening of。" },
+        { match: /^sphenoethmoidal recess/i, clue: "位於上鼻甲後上方與蝶骨體之間的頂部凹陷，蝶竇直接開口於此。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "口周表情肌雙胞胎：提上唇肌 vs. 提口角肌",
+      summary: "分層＋終點秒殺：Levator labii superioris 位置較「淺」且垂直往下拉起上唇；Levator anguli oris 藏在其「深層」（犬齒窩）並斜向下方拉起嘴角，兩肌之間常夾行眶下神經血管。",
+      slots: [
+        { match: /^levator labii superioris$/i, clue: "較淺層，起自眶下緣（眶下孔正上方），垂直向下止於上唇皮膚。" },
+        { match: /^levator anguli oris$/i, clue: "較深層，起自上頜骨犬齒窩（眶下孔下方），斜向下外止於口角。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "臉頰橫行構造大混淆：頰神經（V3）vs. 腮腺管 vs. 顏面神經分支",
+      summary: "絕不混淆感覺與運動：Buccal nerve 是 V3 純感覺支，自顳下窩深處斜向下前走頰肌表面；Parotid duct 是較粗白管橫越咬肌穿入頰肌；Facial nerve 各分支（顴支、下頜緣支）則從腮腺淺層放射支配表情肌。",
+      slots: [
+        { match: /^buccal nerve$/i, clue: "V3 前幹唯一感覺支，自冠狀突前緣斜向下前貼頰肌外表面，不管頰肌運動。" },
+        { match: /^parotid duct/i, clue: "白色粗實導管，於顴弓下方一指寬處水平橫越咬肌表面並穿破頰肌。" },
+        { match: /^facial nerve,?\s*(marginal mandibular|zygomatic)/i, clue: "CN VII 運動分支，從腮腺邊緣放射而出支配臉部表情肌。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "硬腭、鼻中隔與翼管深層神經：鼻腭 vs. 大腭 vs. 翼管神經",
+      summary: "三者皆與翼腭神經節相連：Nerve of pterygoid canal 藏在蝶竇正下方鑿開的骨管內；Nasopalatine n. 斜跨鼻中隔犁骨直奔門齒管；Greater palatine n. 自大腭孔穿出沿硬腭外側向前。",
+      slots: [
+        { match: /^nerve of pterygoid canal|^vidian nerve/i, clue: "由岩大＋岩深神經會合，水平行於蝶竇底正下方的翼管骨道內，3 度考出！" },
+        { match: /^nasopalatine nerve/i, clue: "鼻中隔表面最長主幹，沿犁骨由後上斜向前下穿過門齒管。" },
+        { match: /^greater palatine nerve/i, clue: "自硬腭後外側大腭孔穿出，伴隨大腭動脈貼硬腭骨面向前分支。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "喉軟骨與喉內肌核心組：環狀軟骨 vs. 杓狀軟骨 vs. 環杓後肌 vs. 甲杓肌",
+      summary: "記功能與外型：環狀軟骨是唯一完整印章戒環；杓狀軟骨是喉後壁成對小三角錐；環杓後肌貼在環狀軟骨背面呈扇形（唯一開聲門肌肉）；甲杓肌位在聲帶外側構成聲帶本體。",
+      slots: [
+        { match: /^cricoid cartilage/i, clue: "唯一完整環形喉軟骨，前弓低窄、後板高寬如印章戒。" },
+        { match: /^arytenoid cartilage/i, clue: "坐落於環狀軟骨板上緣，橫切面見喉腔後壁成對並排小三角形軟骨。" },
+        { match: /^posterior cricoarytenoid/i, clue: "環狀軟骨板背面成對扇形肌，唯一能外展聲帶打開聲門的救命肌。" },
+        { match: /^thyroarytenoid/i, clue: "甲狀軟骨內面往杓狀軟骨走行的聲帶旁肌，收縮可縮短放鬆聲帶。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "上眼眶頂層雙胞胎：提上眼瞼肌 vs. 上斜肌",
+      summary: "眼眶俯視秒分：最頂層寬扁直行往眼瞼的是 Levator palpebrae superioris（CN III）；沿內上壁前走並提早收束成圓索狀長肌腱、準備穿滑車折返的是 Superior oblique（CN IV）。",
+      slots: [
+        { match: /^levator palpebrae superioris/i, clue: "位於上直肌正上方、眼眶最頂層的寬扁帶狀肌，動眼神經（CN III）支配。" },
+        { match: /^superior oblique/i, clue: "沿眼眶內上緣前行並收束成細圓白腱繞過滑車（trochlea），滑車神經（CN IV）支配。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "頸深部神經節三胞胎：結狀（迷走下）vs. 頸中交感 vs. 椎神經節",
+      summary: "先認走在哪條幹上：長在「迷走神經本體」剛出頸靜脈孔下方的是 Nodose ganglion；長在後方椎前「交感幹」甲狀腺下動脈旁的是頸中交感神經節；位在更下方貼近椎動脈起點前方的是椎神經節。",
+      slots: [
+        { match: /^nodose ganglion|^inferior ganglion of vagus/i, clue: "迷走神經出頸靜脈孔正下方的長紡錘狀膨大，內含內臟感覺神經元。" },
+        { match: /^middle cervical (sympathetic )?ganglion/i, clue: "交感神經幹 C6 高度小節，緊鄰甲狀腺下動脈轉彎處。" },
+        { match: /^vertebral ganglion/i, clue: "位於交感幹較低處、緊貼椎動脈起始段前方的交感神經節。" }
+      ]
+    },
+    {
+      region: "head_neck",
+      regionLabel: "頭頸部",
+      title: "軟腭雙胞胎：腭帆張肌 vs. 腭帆提肌",
+      summary: "口訣「張在前外垂直下、提在後內斜入腭」：Tensor veli palatini（V3 支配）較靠前外側、垂直向下繞翼鉤；Levator veli palatini（CN X 支配）較靠後內側、斜行直接進入軟腭。",
+      slots: [
+        { match: /^tensor veli palatini/i, clue: "鼻咽內側面觀較靠前外側、纖維幾乎垂直向下繞翼鉤，唯一 V3 支配的軟腭肌。" },
+        { match: /^levator veli palatini/i, clue: "位於咽鼓管軟骨下方偏後內側，斜行直接拉起軟腭，由迷走神經咽叢支配。" }
+      ]
+    },
+
+    // ---------- 胸腔 ----------
+    {
+      region: "thorax",
+      regionLabel: "胸腔",
+      title: "肺門血管雙胞胎：肺動脈 vs. 肺靜脈（含下肺靜脈）",
+      summary: "肺門結構口訣「RALS」＋位置高度：Pulmonary artery 管壁較厚較圓、左肺門位於最高處；Pulmonary vein 管壁較薄扁塌，位於肺門最前方與最下方（下肺靜脈坐落肺門最底端）。",
+      slots: [
+        { match: /^pulmonary artery/i, clue: "管壁較厚具彈性不易塌陷，左肺位於支氣管上方，右肺位於支氣管前下方。" },
+        { match: /^inferior pulmonary vein/i, clue: "位於肺門最底端、緊貼肺韌帶上方，Be Specific 必考精確寫法！" },
+        { match: /^pulmonary vein$/i, clue: "管壁薄而扁塌，位於肺門前下方將含氧血送回左心房。" }
+      ]
+    },
+    {
+      region: "thorax",
+      regionLabel: "胸腔",
+      title: "胸壁最內層肌雙胞胎：最內肋間肌 vs. 肋下肌",
+      summary: "兩者皆位於胸壁最內面並蓋在肋間神經血管內側，但跨越肋骨數目不同：Innermost intercostal 只接相鄰 2 根肋骨；Subcostalis 位於後下胸壁內面，纖維斜行跨越 2～3 根肋骨。",
+      slots: [
+        { match: /^innermost intercostal/i, clue: "位於側胸壁內面、僅跨越相鄰上下兩根肋骨，與內肋間肌之間夾行 VAN。" },
+        { match: /^subcostalis/i, clue: "位於後下胸壁近肋角內面，肌束較長並明顯跨越超過一個肋間隙。" }
+      ]
+    },
+    {
+      region: "thorax",
+      regionLabel: "胸腔",
+      title: "右心室內景三巨頭：節制帶 vs. 中隔乳頭肌 vs. 動脈圓錐（漏斗部）",
+      summary: "打開右心室壁秒分三區：橫跨心室中隔到前乳頭肌的肌肉橋＝Moderator band；長在中隔面上小小錐狀連著腱索＝Septal papillary muscle；最上方通往肺動脈瓣的光滑無肉柱區＝Infundibulum。",
+      slots: [
+        { match: /^moderator band|^septomarginal trabecula/i, clue: "橫橋狀肉柱連接心室中隔與前乳頭肌基部，內含房室束右束枝。" },
+        { match: /^septal papillary muscle/i, clue: "體積最小、直接附著在心室中隔壁上並發出腱索至三尖瓣中隔葉。" },
+        { match: /^infundibulum|^conus arteriosus/i, clue: "右心室前上方光滑漏斗形流出道，直接向上銜接肺動脈半月瓣。" }
+      ]
+    },
+    {
+      region: "thorax",
+      regionLabel: "胸腔",
+      title: "後縱膈與右肺內側面壓跡：半奇靜脈 vs. 奇靜脈溝 vs. 上腔靜脈溝",
+      summary: "分清「血管本體」與「肺臟壓跡」：Hemiazygos vein 走在胸椎左下側縱行；右肺內側面跨過肺門上方的拱橋凹槽是 Groove for azygos vein；肺門前上方垂直寬凹槽則是 Groove for SVC。",
+      slots: [
+        { match: /^hemiazygos vein/i, clue: "走在左側下胸椎旁，約 T8–T9 水平橫跨脊柱匯入奇靜脈。" },
+        { match: /^groove for azygos vein/i, clue: "右肺內側面跨過右肺根上方、呈彎弓狀的深凹壓跡。" },
+        { match: /^groove for superior vena cava/i, clue: "右肺內側面位於肺門前上方、近似垂直走向的寬淺靜脈壓跡。" }
+      ]
+    },
+
+    // ---------- 腹腔 ----------
+    {
+      region: "abdomen",
+      regionLabel: "腹腔",
+      title: "大腸結腸帶雙胞胎：游離結腸帶 vs. 網膜結腸帶",
+      summary: "Be Specific 零容忍題！大腸三條縱肌帶：毫無腹膜或網膜附著、正面一眼看清的是 Free tenia coli（taenia libera）；附著大網膜或成排大網膜脂垂的是 Omental tenia coli。",
+      slots: [
+        { match: /^free tenia coli|^taenia libera/i, clue: "升／降結腸最前表面裸露無附著物的寬帶，現場貼有 Be Specific 警告！" },
+        { match: /^omental tenia coli|^taenia omentalis/i, clue: "位於後外側（橫結腸為前上方），為大網膜與脂垂附著之結腸帶。" }
+      ]
+    },
+    {
+      region: "abdomen",
+      regionLabel: "腹腔",
+      title: "十二指腸膽胰交會雙胞胎：十二指腸大乳頭 vs. 肝胰壺腹",
+      summary: "認明看的是「黏膜表面開口」還是「壁內膨大管道」：Major duodenal papilla 是十二指腸降部內後壁黏膜上的肉粒突起；Hepatopancreatic ampulla（Vater 壺腹）則是總膽管與主胰管在壁內匯合膨大的腔室。",
+      slots: [
+        { match: /^major duodenal papilla/i, clue: "剖開十二指腸第二部後，位於後內壁縱皺襞下端的明顯黏膜乳頭突起。" },
+        { match: /^hepatopancreatic ampulla/i, clue: "總膽管與主胰管匯合而成的膨大管道本體，開口於十二指腸大乳頭。" }
+      ]
+    },
+    {
+      region: "abdomen",
+      regionLabel: "腹腔",
+      title: "腎臟剖面集尿系統雙胞胎：腎乳頭 vs. 大腎盞",
+      summary: "順著尿液流向由外往內排隊：腎錐體尖端伸出像小奶嘴的是 Renal papillae → 套住它的小杯子是 Minor calyx → 數個小腎盞匯合而成的寬漏斗分支就是 Major calyx → 最後匯入腎盂。",
+      slots: [
+        { match: /^renal papilla/i, clue: "腎髓質錐體最內側的圓鈍尖端突起，直接向小腎盞滴出尿液。" },
+        { match: /^major calyx/i, clue: "由 2～3 個小腎盞匯集而成的較寬通道，再往內即匯合成腎盂。" }
+      ]
+    },
+    {
+      region: "abdomen",
+      regionLabel: "腹腔",
+      title: "Calot 膽囊三角雙胞胎：膽囊管 vs. 膽囊動脈",
+      summary: "膽囊頸旁兩條必認構造：Cystic duct 管壁較厚、內具螺旋瓣（spiral fold）且向下匯入總肝管；Cystic artery 管徑較細、多自右肝動脈在肝總管後方發出，行於 Calot 三角內供應膽囊。",
+      slots: [
+        { match: /^cystic duct/i, clue: "從膽囊頸延伸而出、內有螺旋瓣，與總肝管會合形成總膽管。" },
+        { match: /^cystic artery/i, clue: "多源自右肝動脈，穿行於肝膽三角（Calot triangle）直達膽囊壁。" }
+      ]
+    },
+    {
+      region: "abdomen",
+      regionLabel: "腹腔",
+      title: "腹直肌鞘雙胞胎：腹直肌 vs. 錐狀肌",
+      summary: "打開前腹壁腹直肌鞘最下端：貫穿整條腹部並被白色腱劃分節的是 Rectus abdominis；緊貼在腹直肌最下端「前面」、起自恥骨呈小三角形拉緊白線的是 Pyramidalis（約 20% 人天生缺如）。",
+      slots: [
+        { match: /^rectus abdominis/i, clue: "縱貫前腹壁中線兩側的長帶狀肌，表面有橫向白色腱劃分節。" },
+        { match: /^pyramidalis/i, clue: "位於腹直肌最下端前面、恥骨聯合正上方的小三角形肌肉。" }
+      ]
+    },
+
+    // ---------- 骨盆與會陰 ----------
+    {
+      region: "pelvis",
+      regionLabel: "骨盆與會陰",
+      title: "女性子宮卵巢韌帶三胞胎：子宮圓韌帶 vs. 卵巢懸韌帶 vs. 卵巢繫膜",
+      summary: "三個常考名詞秒殺：往前外側鑽進腹股溝管＝Round ligament of uterus；從骨盆側壁拉向卵巢外端且內包卵巢血管＝Suspensory ligament of ovary；闊韌帶向後分出薄腹膜直連卵巢門＝Mesovarium。",
+      slots: [
+        { match: /^round ligament of uterus/i, clue: "起自子宮角前下方，斜向前外側穿過深腹股溝環走向大陰唇，不含大血管。" },
+        { match: /^suspensory ligament of ovary/i, clue: "又稱骨盆漏斗韌帶，跨越外髂血管連接卵巢上外極，內包卵巢動靜脈。" },
+        { match: /^mesovarium/i, clue: "闊韌帶向後摺疊直接懸吊固定卵巢門的薄腹膜短片（Be Specific 必考）。" }
+      ]
+    },
+    {
+      region: "pelvis",
+      regionLabel: "骨盆與會陰",
+      title: "骨盆底提肛肌家族：提肛肌 vs. 恥骨直腸肌 vs. 提肛肌腱弓",
+      summary: "遇到 Be Specific 千萬別只寫 Levator ani！最內側繞住直腸肛門交界形成 U 型吊帶的是 Puborectalis；在骨盆側壁閉孔內肌筋膜上呈白色弓狀增厚起點線的則是 Tendinous arch of levator ani。",
+      slots: [
+        { match: /^levator ani$/i, clue: "構成骨盆膈主要漏斗底板的肌群總稱（含恥骨直腸、恥骨尾骨、髂骨尾骨肌）。" },
+        { match: /^puborectalis/i, clue: "提肛肌最內側肥厚 U 型吊帶，繞過直腸後方維持肛直腸角（Be Specific）。" },
+        { match: /^tendinous arch of levator ani/i, clue: "附於閉孔內肌筋膜表面、由恥骨連向坐骨棘的白色弧形腱弓起點線。" }
+      ]
+    },
+    {
+      region: "pelvis",
+      regionLabel: "骨盆與會陰",
+      title: "陰部神經會陰分支大 PK：下直腸 vs. 會陰淺枝 vs. 後陰唇 vs. 陰蒂背神經",
+      summary: "由後往前依序點名：最先往內奔向肛門＝Inferior rectal n.；往前入淺會陰袋皮下＝Superficial perineal n.（終末走向大陰唇＝Posterior labial n.）；最深層緊貼恥骨下枝直奔前方＝Dorsal nerve of clitoris/penis。",
+      slots: [
+        { match: /^inferior rectal nerve/i, clue: "由陰部管最先分出，向內橫跨坐骨肛門窩支配肛門外括約肌與肛周皮膚。" },
+        { match: /^superficial perineal nerve/i, clue: "向前走入淺會陰袋皮下層（注意拼字 perineal，勿與小腿 peroneal 混淆）。" },
+        { match: /^posterior labial nerve/i, clue: "會陰神經淺枝在女性的終末皮支，分布於大陰唇後部皮膚。" },
+        { match: /^dorsal nerve of (clitoris|penis)/i, clue: "陰部神經最深前段終末支，貼近恥骨下枝與會陰膜上行至陰蒂／陰莖背側。" }
+      ]
+    },
+    {
+      region: "pelvis",
+      regionLabel: "骨盆與會陰",
+      title: "男性半骨盆前下三寶：尿道球腺 vs. 恥骨前列腺韌帶 vs. 精阜",
+      summary: "男性矢狀切面必認座標：恥骨聯合背面連向前列腺前壁的短筋膜帶＝Puboprostatic lig.；前列腺部尿道後壁中央隆起＝Seminal colliculus；前列腺下方、膜部尿道旁豌豆小腺體＝Bulbourethral gland（Cowper's）。",
+      slots: [
+        { match: /^puboprostatic ligament/i, clue: "橫跨恥骨聯合背面與前列腺前側之間的短厚骨盆筋膜帶（女性對應恥骨膀胱韌帶）。" },
+        { match: /^bulbourethral gland|^cowper/i, clue: "包埋於膜部尿道後外側會陰深袋、緊鄰尿道球上緣的豌豆大球狀小腺體。" },
+        { match: /^seminal colliculus/i, clue: "前列腺部尿道後壁中線縱嵴上的圓丘隆起，兩側為射精管開口。" }
+      ]
+    },
+
+    // ---------- 背部與上肢 ----------
+    {
+      region: "back_ul",
+      regionLabel: "背部與上肢",
+      title: "枕下三角與深背短肌群：頭上斜肌 vs. 頭下斜肌 vs. 頭後小直肌 vs. 迴旋肌",
+      summary: "記住起止點方向秒殺：頭上斜肌自 C1 橫突「向上外」連枕骨；頭下斜肌自 C2 棘突「橫向外」連 C1 橫突（枕大神經繞其下緣）；頭後小直肌最靠中線不圍三角；迴旋肌則貼胸椎板（短跨 1 節、長跨 2 節）。",
+      slots: [
+        { match: /^obliquus capitis superior/i, clue: "起自 C1 橫突斜向上內止於枕骨，構成枕下三角的外上界。" },
+        { match: /^obliquus capitis inferior/i, clue: "起自 C2 棘突橫向外至 C1 橫突，構成枕下三角下界（枕大神經繞其下緣）。" },
+        { match: /^rectus capitis posterior minor/i, clue: "起自 C1 後結節止於枕骨最靠正中線處，不構成枕下三角邊界。" },
+        { match: /^rotatores breves/i, clue: "最深層橫突棘肌，由下椎橫突斜向上內跨 1 節止於相鄰上位椎板。" },
+        { match: /^rotatores longus/i, clue: "由下椎橫突斜向上內跨越 2 個椎節止於上位椎板，與短迴旋肌並存胸段。" }
+      ]
+    },
+    {
+      region: "back_ul",
+      regionLabel: "背部與上肢",
+      title: "前臂與手部五大高危神經：骨間前 vs. 骨間後 vs. 橈淺 vs. 尺深 vs. 正中返枝",
+      summary: "全都是 Be Specific 殺手！貼骨間膜前面＝AIN；穿出旋後肌到背側散開＝PIN；藏肱橈肌下純感覺往虎口＝Radial superficial；穿小魚際橫跨掌深＝Ulnar deep；出腕管急轉往大魚際＝Median recurrent。",
+      slots: [
+        { match: /^anterior interosseous nerve/i, clue: "正中神經純運動深枝，緊貼骨間膜前面伴行骨間前動脈支配 FPL、FDP(外半)、PQ。" },
+        { match: /^posterior interosseous nerve/i, clue: "橈神經深枝穿出旋後肌下緣至前臂背側後改名，呈扇形支配背室伸肌。" },
+        { match: /^superficial branch of radial nerve/i, clue: "純感覺支，走於肱橈肌深面、於前臂遠端繞至手背虎口。" },
+        { match: /^deep branch of ulnar nerve/i, clue: "純運動支，鑽入小魚際間隙伴深掌弓橫越掌深層（Be Specific 必考）。" },
+        { match: /^recurrent branch of median nerve/i, clue: "出腕管後立刻急轉回頭進入大魚際肌群，貼有 Be Specific 黃牌警告！" }
+      ]
+    },
+    {
+      region: "back_ul",
+      regionLabel: "背部與上肢",
+      title: "手部骨間肌雙胞胎：背側骨間肌（DAB）vs. 掌側骨間肌（PAD）",
+      summary: "口訣 DAB（背外展）vs. PAD（掌內收）：Dorsal interosseous 呈雙羽狀、從手背直接可見且以第一背側骨間肌（虎口）最肥厚；Palmar interosseous 呈單羽狀、深藏掌面僅附單一掌骨。",
+      slots: [
+        { match: /^first dorsal interosseous/i, region: "back_ul", clue: "虎口最肥厚顯眼的雙羽狀肌，橈動脈穿過其兩頭之間鑽入手掌深層。" },
+        { match: /^dorsal interosseous/i, region: "back_ul", clue: "手背視野直接填滿相鄰掌骨縫的雙羽狀肌（外展 DAB，尺神經深枝支配）。" },
+        { match: /^first palmar interosseous/i, region: "back_ul", clue: "掌側深層單羽狀小肌，負責內收手指靠向中指（PAD）。" }
+      ]
+    },
+    {
+      region: "back_ul",
+      regionLabel: "背部與上肢",
+      title: "肩鎖與鎖骨韌帶組：圓錐韌帶 vs. 斜方韌帶 vs. 肩胛上橫韌帶 vs. 鎖骨間韌帶",
+      summary: "Conoid ligament 已經 3 度考出！在喙鎖韌帶內後側呈倒圓錐形（斜方韌帶在外前側）；Superior transverse scapular lig. 架於肩胛切跡上（動脈上、神經下）；Interclavicular lig. 跨胸骨切跡連左右鎖骨。",
+      slots: [
+        { match: /^conoid ligament/i, clue: "喙鎖韌帶偏後內側呈倒圓錐部（Be Specific 3 度必考，與外前側斜方韌帶區分）。" },
+        { match: /^trapezoid ligament/i, clue: "喙鎖韌帶偏前外側較寬扁平部，與內後側圓錐韌帶並排穩定肩鎖關節。" },
+        { match: /^superior transverse scapular ligament/i, clue: "橫跨肩胛切跡化為骨纖維孔：肩胛上動脈走其上方、肩胛上神經鑽其下方。" },
+        { match: /^interclavicular ligament/i, clue: "橫跨胸骨柄頸靜脈切跡上方，直接連接左右鎖骨胸骨端。" }
+      ]
+    },
+
+    // ---------- 下肢 ----------
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "大腿內收肌群三胞胎：內收長肌 vs. 內收短肌 vs. 內收大肌（膕繩肌部）",
+      summary: "層次與閉孔神經夾心餅乾！最淺層圍股三角內界＝Adductor longus；夾在閉孔神經前後枝中間（三明治）＝Adductor brevis；最深層後部止於內收肌結節、由坐骨神經支配＝Adductor magnus (hamstring part)。",
+      slots: [
+        { match: /^adductor longus/i, clue: "內收肌群最淺層（與恥骨肌並排），構成股三角內側界，閉孔神經前枝在其深面。" },
+        { match: /^adductor brevis/i, clue: "位居中間層，經典地標是「閉孔神經前枝走前面、後枝走後面」夾成三明治！" },
+        { match: /adductor magnus.*hamstring|hamstring part of adductor magnus/i, clue: "內收大肌後部垂直直下止於內收肌結節，坐骨神經脛部支配（Be Specific 必考）。" }
+      ]
+    },
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "小腿後深層三巨頭（Tom, Dick, Harry）：脛後肌 vs. 屈趾長肌 vs. 屈踇長肌",
+      summary: "千萬別被大趾位置騙了！在小腿中段「反差定位」：最正中深貼骨間膜＝Tibialis posterior；靠內側脛骨背面＝FDL；最靠外側腓骨背面反而是管大趾的 FHL！到內踝後方才交錯成 Tom-Dick-Harry。",
+      slots: [
+        { match: /^tibialis posterior/i, clue: "小腿後深層最正中、緊貼骨間膜，到內踝後方排第 1（Tom），最強足內翻肌。" },
+        { match: /(tendon of )?flexor digitorum longus/i, clue: "起自內側脛骨背面，在踝部表面跨過脛後肌（Dick），足底分四腱至第 2–5 趾。" },
+        { match: /^flexor hallucis longus/i, clue: "反直覺起自外側「腓骨背面」（Harry），橫切面緊貼腓骨後方與比目魚肌前面！" }
+      ]
+    },
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "小腿神經雙胞胎：深腓神經 vs. 淺腓神經",
+      summary: "腔室與足背分布一目了然：Deep fibular n. 埋在「前腔室」緊貼脛前動脈、只管第 1–2 趾蹼皮膚；Superficial fibular n. 走「外側腔室」腓骨肌間、於下 1/3 穿破深筋膜管大部分足背感覺。",
+      slots: [
+        { match: /^deep fibular nerve|^deep peroneal nerve/i, clue: "深埋小腿前腔室伴行脛前動脈，支配足背屈伸肌與第 1、2 趾間蹼皮膚。" },
+        { match: /^superficial fibular nerve|^superficial peroneal nerve/i, clue: "走於小腿外側腔室腓骨長短肌間，下 1/3 穿出深筋膜支配絕大部分足背皮膚。" }
+      ]
+    },
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "髖關節囊韌帶雙胞胎：髂股韌帶 vs. 恥股韌帶",
+      summary: "正面雙兄弟秒分：正前方最粗壯呈倒 Y 字形、防過度伸展＝Iliofemoral ligament；前內下方連自恥骨上支與閉孔嵴、防過度外展＝Pubofemoral ligament。",
+      slots: [
+        { match: /^iliofemoral ligament/i, clue: "全身最強韌帶，呈倒 Y 形起自髂前下棘止於轉子間線，防止髖過度伸展。" },
+        { match: /^pubofemoral ligament/i, clue: "位於髖關節前內下方（連向恥骨），呈三角形增強下前囊以防過度外展。" }
+      ]
+    },
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "膝關節後方韌帶對照：後十字韌帶 vs. 膕斜韌帶",
+      summary: "分清「關節囊內」與「關節囊外後壁」：Posterior cruciate ligament（PCL，3 度登場）藏在髁間窩後緣防脛骨後移；Oblique popliteal ligament 則是關節囊背面外層由半膜肌肌腱向外上方反折的斜白帶。",
+      slots: [
+        { match: /^posterior cruciate ligament/i, clue: "位於關節腔內髁間窩最偏後方（緊鄰膕血管前方），3 度考出必背！" },
+        { match: /^anterior cruciate ligament/i, clue: "位於髁間窩偏前外側，防止脛骨向前移位。" },
+        { match: /^oblique popliteal ligament/i, clue: "膝後關節囊外表面，由內側半膜肌肌腱向外上方展開強化的斜行厚白帶。" }
+      ]
+    },
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "足背動脈終末雙分流：足底深動脈 vs. 足弓狀動脈",
+      summary: "順著足背動脈往前追到第 1、2 蹠骨基部：垂直向下「鑽入深層骨間肌」進入足底接足底弓＝Deep plantar artery；留在「足背表面」橫向外側跨第 2–4 蹠骨基部＝Arcuate artery。",
+      slots: [
+        { match: /^deep plantar artery/i, clue: "於第 1、2 蹠骨近端間隙急轉垂直鑽入足底，與外側足底動脈吻合形成足底弓。" },
+        { match: /^arcuate artery/i, clue: "在足背表面向外側呈弓形橫跨第 2–4 蹠骨基部，發出背側蹠動脈。" }
+      ]
+    },
+    {
+      region: "ll",
+      regionLabel: "下肢",
+      title: "足部骨間肌與蚓狀肌對照：足背側骨間肌 vs. 足底蚓狀肌",
+      summary: "足部深層必分層次：Lumbrical muscle 位於足底「第二層」，像蚯蚓直接長在屈趾長肌（FDL）分叉肌腱夾縫間；Dorsal interosseous 位於最深「第四層」蹠骨縫隙，呈雙羽狀以第 2 趾為軸外展（DAB）。",
+      slots: [
+        { match: /^dorsal interosseous/i, region: "ll", clue: "足底第四層／足背填滿蹠骨縫隙的雙羽狀肌，以第 2 趾為中軸執行外展（Be Specific）。" },
+        { match: /^first dorsal interosseous/i, region: "ll", clue: "填滿第 1、2 蹠骨間隙，足底深動脈穿過其兩頭之間鑽入足底。" },
+        { match: /^lumbrical/i, region: "ll", clue: "足底第二層無骨性起點的小細肌，直接長在 FDL 分叉肌腱之間。" }
+      ]
+    },
+
+    // ---------- 神經與腦部 ----------
+    {
+      region: "neuro",
+      regionLabel: "神經與腦部",
+      title: "脊髓表面縱走血管雙胞胎：脊髓前動脈 vs. 脊髓後動脈",
+      summary: "數量與位置一秒定勝負：Anterior spinal artery 是「單條、較粗且筆直」走在前面深裂溝正中央；Posterior spinal artery 則是「左右成對、較細且迂迴」走在背面背根絲附著線旁。",
+      slots: [
+        { match: /^anterior spinal artery/i, clue: "單條主幹筆直沿脊髓前正中裂下行，供應脊髓前 2/3 血流。" },
+        { match: /^posterior spinal artery/i, clue: "左右成對較細迂迴，緊貼脊髓背面背根絲（後外側溝）下行，供應背柱血流。" }
+      ]
+    },
+    {
+      region: "neuro",
+      regionLabel: "神經與腦部",
+      title: "腦底動脈環（Circle of Willis）三連星：前交通 vs. 後交通 vs. 大腦後動脈",
+      summary: "認準視交叉與基底動脈頂端：視交叉正前方極短橫橋＝Anterior communicating a.；腳間池兩側前後細橋接 ICA 與 PCA＝Posterior communicating a.；基底動脈頂端終末分叉繞中腦＝Posterior cerebral a.。",
+      slots: [
+        { match: /^anterior communicating artery/i, clue: "極短橫向交通枝，位於視交叉正前方連接左右大腦前動脈（動脈瘤最常見處）。" },
+        { match: /^posterior communicating artery/i, clue: "左右成對前後細枝，於腦底連接內頸動脈與大腦後動脈（動脈瘤易壓迫 CN III）。" },
+        { match: /^posterior cerebral artery/i, clue: "基底動脈頂端終末雙分叉，繞大腦腳往枕葉，動眼神經恰夾於 PCA 與 SCA 之間。" }
+      ]
+    },
+    {
+      region: "neuro",
+      regionLabel: "神經與腦部",
+      title: "脊髓周邊三胞胎：脊神經前根 vs. 脊神經節（DRG）vs. 齒狀韌帶",
+      summary: "把硬脊膜剪開看脊髓側緣：從腹外側發出、細長無膨大＝Ventral root（純運動）；背根在椎間孔處圓潤紡錘膨大＝Spinal ganglion（DRG）；介於前後根之間扁平三角形白膜錨定硬膜＝Denticulate ligament。",
+      slots: [
+        { match: /^ventral root/i, clue: "脊髓腹外側發出的純運動神經根，不含神經節膨大。" },
+        { match: /^spinal ganglion|^dorsal root ganglion/i, clue: "位於背根椎間孔處的紡錘膨大，內含假單極感覺神經元本體。" },
+        { match: /^denticulate ligament/i, clue: "軟脊膜特化的 21 對鋸齒狀三角薄膜，將脊髓懸吊固定於硬脊膜內面。" }
+      ]
+    },
+    {
+      region: "neuro",
+      regionLabel: "神經與腦部",
+      title: "中腦頂蓋背面雙胞胎：松果體 vs. 下丘（與上丘）",
+      summary: "口訣「單顆松果坐最頂、上視下聽成雙對」：Pineal gland 是高踞兩顆上丘正上方的單一正中松果小體；Inferior colliculus 是最靠近下方菱形窩與滑車神經出口的成對聽覺圓丘。",
+      slots: [
+        { match: /^pineal gland/i, clue: "單顆坐落於正中線兩顆上丘正上方凹槽，屬上丘腦，分泌褪黑激素。" },
+        { match: /^superior colliculus/i, clue: "中腦背面較上方一對圓丘，負責視覺反射與眼球掃視協調。" },
+        { match: /^inferior colliculus/i, clue: "中腦背面較下方一對圓丘，緊鄰滑車神經出口正上方，負責聽覺中繼與定位。" }
+      ]
+    },
+    {
+      region: "neuro",
+      regionLabel: "神經與腦部",
+      title: "大腦切面深層定位三巨頭：側腦室前角 vs. 尾狀核頭 vs. 內囊",
+      summary: "冠狀與水平切面連動記憶：胼胝體下方蝴蝶翅無脈絡叢空腔＝Lateral ventricle, anterior horn；向其外側壁圓隆凸出的灰質＝Caudate nucleus (head)；夾在內側尾狀核/丘腦與外側豆狀核之間的 V 形寬白質＝Internal capsule。",
+      slots: [
+        { match: /^lateral ventricle.*anterior horn|^anterior horn of lateral ventricle/i, clue: "透明中隔兩側蝴蝶翅空腔，不含脈絡叢，現場標註 Name of space & Be Specific！" },
+        { match: /^caudate nucleus/i, clue: "向側腦室前角外側壁明顯凸出的梨形灰質頭，位於內囊前肢內側。" },
+        { match: /^internal capsule/i, clue: "夾在內側尾狀核／丘腦與外側豆狀核之間的迴力鏢（V 形）寬闊白質通道。" }
+      ]
+    }
+  ];
+
+  function findBestCardForSlot(slot, usedIds) {
+    var matches = cards.filter(function (c) {
+      if (usedIds[c.id]) return false;
+      if (slot.region && c.region !== slot.region) return false;
+      if (slot.match.test(cleanText(c.ans))) return true;
+      if (Array.isArray(c.accepts)) {
+        for (var i = 0; i < c.accepts.length; i++) {
+          if (slot.match.test(cleanText(c.accepts[i]))) return true;
+        }
+      }
+      return false;
+    });
+    if (!matches.length) return null;
+    // 優先挑有照片、且較新或具 Be Specific 提醒的代表題卡
+    matches.sort(function (a, b) {
+      var sa = (firstImg(a) ? 10 : 0) + (hasBeSpecificFlag(a) ? 4 : 0) + (cleanText(a.dispute) ? 2 : 0);
+      var sb = (firstImg(b) ? 10 : 0) + (hasBeSpecificFlag(b) ? 4 : 0) + (cleanText(b.dispute) ? 2 : 0);
+      return sb - sa;
+    });
+    return matches[0];
+  }
+
+  var pkGroups = [];
+  PK_TEMPLATES.forEach(function (tpl) {
+    var usedIds = {};
+    var items = [];
+    tpl.slots.forEach(function (slot) {
+      var card = findBestCardForSlot(slot, usedIds);
+      if (card) {
+        usedIds[card.id] = true;
+        items.push({
+          cardId: card.id,
+          img: firstImg(card),
+          examLabel: card.examLabel || card.examId,
+          qNum: card.qNum,
+          label: card.ans,
+          en: card.ans,
+          zh: card.zh || "",
+          clue: slot.clue
+        });
+      }
+    });
+    if (items.length >= 2) {
+      pkGroups.push({
+        region: tpl.region,
+        regionLabel: tpl.regionLabel,
+        title: tpl.title,
+        summary: tpl.summary,
+        items: items
+      });
+    }
+  });
+
+  window.MUST_KNOW = mustKnow;
+  window.DISPUTE_RULES = disputeRules;
+  window.PK_GROUPS = pkGroups;
+})();

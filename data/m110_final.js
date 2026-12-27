@@ -862,8 +862,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "examId": "m110_final",
     "examLabel": "M110 期末跑台",
     "qNum": 28,
-    "region": "other",
-    "regionLabel": "其他／綜合",
+    "region": "back_ul",
+    "regionLabel": "背部與上肢",
     "imgs": [
       "images/m110_final_q28_1.jpg",
       "images/m110_final_q28_2.jpg"
@@ -1052,8 +1052,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "examId": "m110_final",
     "examLabel": "M110 期末跑台",
     "qNum": 34,
-    "region": "other",
-    "regionLabel": "其他／綜合",
+    "region": "ll",
+    "regionLabel": "下肢",
     "imgs": [
       "images/m110_final_q34_1.jpg",
       "images/m110_final_q34_2.jpg"
@@ -1307,8 +1307,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "examId": "m110_final",
     "examLabel": "M110 期末跑台",
     "qNum": 42,
-    "region": "other",
-    "regionLabel": "其他／綜合",
+    "region": "ll",
+    "regionLabel": "下肢",
     "imgs": [
       "images/m110_final_q42_1.jpg",
       "images/m110_final_q42_2.jpg"
@@ -1402,8 +1402,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "examId": "m110_final",
     "examLabel": "M110 期末跑台",
     "qNum": 45,
-    "region": "other",
-    "regionLabel": "其他／綜合",
+    "region": "pelvis",
+    "regionLabel": "骨盆與會陰",
     "imgs": [
       "images/m110_final_q45_1.jpg",
       "images/m110_final_q45_2.jpg"
