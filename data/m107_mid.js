@@ -1,4 +1,4 @@
-// FILENAME: m107_mid.js
+// M107 期中跑台完整題庫（Q01–Q50，共 50 題，已依 auto_numbered_log.csv 精準對齊 98 張連號圖；Q46、Q47 為單圖）
 window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
   {
     "id": "m107_mid_q01",
@@ -8,7 +8,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q01_1.jpg"
+      "images/m107_mid_q01_1.jpg",
+      "images/m107_mid_q02_1.jpg"
     ],
     "ans": "Digastric muscle, anterior belly",
     "zh": "二腹肌前腹",
@@ -41,7 +42,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q02_1.jpg"
+      "images/m107_mid_q03_1.jpg",
+      "images/m107_mid_q04_1.jpg"
     ],
     "ans": "Middle meningeal artery",
     "zh": "中腦膜動脈",
@@ -72,7 +74,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q03_1.jpg"
+      "images/m107_mid_q05_1.jpg",
+      "images/m107_mid_q06_1.jpg"
     ],
     "ans": "Sinoatrial nodal artery",
     "zh": "竇房結動脈",
@@ -107,7 +110,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q04_1.jpg"
+      "images/m107_mid_q07_1.jpg",
+      "images/m107_mid_q08_1.jpg"
     ],
     "ans": "Innermost intercostal muscle",
     "zh": "最內肋間肌",
@@ -139,7 +143,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q05_1.jpg"
+      "images/m107_mid_q09_1.jpg",
+      "images/m107_mid_q10_1.jpg"
     ],
     "ans": "Accessory nerve",
     "zh": "副神經",
@@ -172,7 +177,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q06_1.jpg"
+      "images/m107_mid_q11_1.jpg",
+      "images/m107_mid_q12_1.jpg"
     ],
     "ans": "Posterior circumflex humeral artery",
     "zh": "旋肱後動脈",
@@ -203,7 +209,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q07_1.jpg"
+      "images/m107_mid_q13_1.jpg",
+      "images/m107_mid_q14_1.jpg"
     ],
     "ans": "Mylohyoid muscle",
     "zh": "下頷舌骨肌",
@@ -235,7 +242,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q08_1.jpg"
+      "images/m107_mid_q15_1.jpg",
+      "images/m107_mid_q16_1.jpg"
     ],
     "ans": "Hypoglossal nerve",
     "zh": "舌下神經",
@@ -267,7 +275,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q09_1.jpg"
+      "images/m107_mid_q17_1.jpg",
+      "images/m107_mid_q18_1.jpg"
     ],
     "ans": "Musculocutaneous nerve",
     "zh": "肌皮神經",
@@ -298,7 +307,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q10_1.jpg"
+      "images/m107_mid_q19_1.jpg",
+      "images/m107_mid_q20_1.jpg"
     ],
     "ans": "Bronchial artery",
     "zh": "支氣管動脈",
@@ -333,7 +343,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q11_1.jpg"
+      "images/m107_mid_q21_1.jpg",
+      "images/m107_mid_q22_1.jpg"
     ],
     "ans": "Right gastro-omental artery",
     "zh": "右胃網膜動脈",
@@ -367,7 +378,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q12_1.jpg"
+      "images/m107_mid_q23_1.jpg",
+      "images/m107_mid_q24_1.jpg"
     ],
     "ans": "Inferior suprarenal vein",
     "zh": "腎上腺下靜脈",
@@ -404,7 +416,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q13_1.jpg"
+      "images/m107_mid_q25_1.jpg",
+      "images/m107_mid_q26_1.jpg"
     ],
     "ans": "Facial nerve, marginal mandibular branch",
     "zh": "顏面神經下頷緣支",
@@ -439,7 +452,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q14_1.jpg"
+      "images/m107_mid_q27_1.jpg",
+      "images/m107_mid_q28_1.jpg"
     ],
     "ans": "Levator labii superioris",
     "zh": "提上唇肌",
@@ -474,7 +488,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q15_1.jpg"
+      "images/m107_mid_q29_1.jpg",
+      "images/m107_mid_q30_1.jpg"
     ],
     "ans": "Internal laryngeal nerve",
     "zh": "喉內神經",
@@ -505,7 +520,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q16_1.jpg"
+      "images/m107_mid_q31_1.jpg",
+      "images/m107_mid_q32_1.jpg"
     ],
     "ans": "Rectus abdominis",
     "zh": "腹直肌",
@@ -537,7 +553,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q17_1.jpg"
+      "images/m107_mid_q33_1.jpg",
+      "images/m107_mid_q34_1.jpg"
     ],
     "ans": "Cecum",
     "zh": "盲腸",
@@ -568,7 +585,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q18_1.jpg"
+      "images/m107_mid_q35_1.jpg",
+      "images/m107_mid_q36_1.jpg"
     ],
     "ans": "Vertebral artery",
     "zh": "椎動脈",
@@ -599,7 +617,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q19_1.jpg"
+      "images/m107_mid_q37_1.jpg",
+      "images/m107_mid_q38_1.jpg"
     ],
     "ans": "Circumflex scapular artery",
     "zh": "旋肩胛動脈",
@@ -630,7 +649,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q20_1.jpg"
+      "images/m107_mid_q39_1.jpg",
+      "images/m107_mid_q40_1.jpg"
     ],
     "ans": "Levatores costarum",
     "zh": "提肋肌",
@@ -663,7 +683,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q21_1.jpg"
+      "images/m107_mid_q41_1.jpg",
+      "images/m107_mid_q42_1.jpg"
     ],
     "ans": "Suprascapular artery",
     "zh": "肩胛上動脈",
@@ -694,7 +715,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q22_1.jpg"
+      "images/m107_mid_q43_1.jpg",
+      "images/m107_mid_q44_1.jpg"
     ],
     "ans": "Omohyoid muscle",
     "zh": "肩胛舌骨肌",
@@ -726,7 +748,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q23_1.jpg"
+      "images/m107_mid_q45_1.jpg",
+      "images/m107_mid_q46_1.jpg"
     ],
     "ans": "Obliquus capitis inferior",
     "zh": "頭下斜肌",
@@ -758,7 +781,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q24_1.jpg"
+      "images/m107_mid_q47_1.jpg",
+      "images/m107_mid_q48_1.jpg"
     ],
     "ans": "Medial cutaneous nerve of forearm",
     "zh": "前臂內側皮神經",
@@ -790,7 +814,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q25_1.jpg"
+      "images/m107_mid_q49_1.jpg",
+      "images/m107_mid_q50_1.jpg"
     ],
     "ans": "Radial recurrent artery",
     "zh": "橈返動脈",
@@ -821,7 +846,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q26_1.jpg"
+      "images/m107_mid_q51_1.jpg",
+      "images/m107_mid_q52_1.jpg"
     ],
     "ans": "Hepatopancreatic ampulla",
     "zh": "肝胰壺腹",
@@ -852,7 +878,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q27_1.jpg"
+      "images/m107_mid_q53_1.jpg",
+      "images/m107_mid_q54_1.jpg"
     ],
     "ans": "Oculomotor nerve",
     "zh": "動眼神經",
@@ -884,7 +911,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "head_neck",
     "regionLabel": "頭頸部",
     "imgs": [
-      "images/m107_mid_q28_1.jpg"
+      "images/m107_mid_q55_1.jpg",
+      "images/m107_mid_q56_1.jpg"
     ],
     "ans": "Ansa cervicalis",
     "zh": "頸袢",
@@ -916,7 +944,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q29_1.jpg"
+      "images/m107_mid_q57_1.jpg",
+      "images/m107_mid_q58_1.jpg"
     ],
     "ans": "Flexor carpi ulnaris",
     "zh": "尺側屈腕肌",
@@ -948,7 +977,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q30_1.jpg"
+      "images/m107_mid_q59_1.jpg",
+      "images/m107_mid_q60_1.jpg"
     ],
     "ans": "Middle collateral artery",
     "zh": "中副動脈",
@@ -979,7 +1009,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "back_ul",
     "regionLabel": "背部與上肢",
     "imgs": [
-      "images/m107_mid_q31_1.jpg"
+      "images/m107_mid_q61_1.jpg",
+      "images/m107_mid_q62_1.jpg"
     ],
     "ans": "Rotatores breves",
     "zh": "短迴旋肌",
@@ -1012,7 +1043,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "ll",
     "regionLabel": "下肢",
     "imgs": [
-      "images/m107_mid_q32_1.jpg"
+      "images/m107_mid_q63_1.jpg",
+      "images/m107_mid_q64_1.jpg"
     ],
     "ans": "Adductor magnus, hamstring part",
     "zh": "內收大肌膕繩肌部",
@@ -1044,7 +1076,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q33_1.jpg"
+      "images/m107_mid_q65_1.jpg",
+      "images/m107_mid_q66_1.jpg"
     ],
     "ans": "Subcostal nerve",
     "zh": "肋下神經",
@@ -1075,7 +1108,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "ll",
     "regionLabel": "下肢",
     "imgs": [
-      "images/m107_mid_q34_1.jpg"
+      "images/m107_mid_q67_1.jpg",
+      "images/m107_mid_q68_1.jpg"
     ],
     "ans": "Medial circumflex femoral artery",
     "zh": "旋股內側動脈",
@@ -1106,7 +1140,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q35_1.jpg"
+      "images/m107_mid_q69_1.jpg",
+      "images/m107_mid_q70_1.jpg"
     ],
     "ans": "Omental tenia coli",
     "zh": "網膜結腸帶",
@@ -1139,7 +1174,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "ll",
     "regionLabel": "下肢",
     "imgs": [
-      "images/m107_mid_q36_1.jpg"
+      "images/m107_mid_q71_1.jpg",
+      "images/m107_mid_q72_1.jpg"
     ],
     "ans": "Lateral cutaneous nerve of thigh",
     "zh": "股外側皮神經",
@@ -1171,7 +1207,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q37_1.jpg"
+      "images/m107_mid_q73_1.jpg",
+      "images/m107_mid_q74_1.jpg"
     ],
     "ans": "Brachiocephalic vein",
     "zh": "頭臂靜脈",
@@ -1202,7 +1239,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "pelvis",
     "regionLabel": "骨盆與會陰",
     "imgs": [
-      "images/m107_mid_q38_1.jpg"
+      "images/m107_mid_q75_1.jpg",
+      "images/m107_mid_q76_1.jpg"
     ],
     "ans": "Nerve to obturator internus",
     "zh": "閉孔內肌神經",
@@ -1233,7 +1271,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "pelvis",
     "regionLabel": "骨盆與會陰",
     "imgs": [
-      "images/m107_mid_q39_1.jpg"
+      "images/m107_mid_q77_1.jpg",
+      "images/m107_mid_q78_1.jpg"
     ],
     "ans": "Inferior rectal nerve",
     "zh": "直腸下神經（血管）",
@@ -1269,7 +1308,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q40_1.jpg"
+      "images/m107_mid_q79_1.jpg",
+      "images/m107_mid_q80_1.jpg"
     ],
     "ans": "Aortic semilunar valve",
     "zh": "主動脈半月瓣",
@@ -1307,7 +1347,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q41_1.jpg"
+      "images/m107_mid_q81_1.jpg",
+      "images/m107_mid_q82_1.jpg"
     ],
     "ans": "Sympathetic trunk",
     "zh": "交感神經幹",
@@ -1339,7 +1380,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q42_1.jpg"
+      "images/m107_mid_q83_1.jpg",
+      "images/m107_mid_q84_1.jpg"
     ],
     "ans": "Septal papillary muscle",
     "zh": "中隔乳頭肌",
@@ -1372,7 +1414,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q43_1.jpg"
+      "images/m107_mid_q85_1.jpg",
+      "images/m107_mid_q86_1.jpg"
     ],
     "ans": "Cystic duct",
     "zh": "膽囊管",
@@ -1402,7 +1445,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q44_1.jpg"
+      "images/m107_mid_q87_1.jpg",
+      "images/m107_mid_q88_1.jpg"
     ],
     "ans": "Phrenic nerve",
     "zh": "膈神經",
@@ -1433,7 +1477,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "pelvis",
     "regionLabel": "骨盆與會陰",
     "imgs": [
-      "images/m107_mid_q45_1.jpg"
+      "images/m107_mid_q89_1.jpg",
+      "images/m107_mid_q90_1.jpg"
     ],
     "ans": "Round ligament of uterus",
     "zh": "子宮圓韌帶",
@@ -1464,7 +1509,7 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q46_1.jpg"
+      "images/m107_mid_q91_1.jpg"
     ],
     "ans": "Greater splanchnic nerve",
     "zh": "內臟大神經",
@@ -1497,7 +1542,7 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "abdomen",
     "regionLabel": "腹腔",
     "imgs": [
-      "images/m107_mid_q47_1.jpg"
+      "images/m107_mid_q92_1.jpg"
     ],
     "ans": "Medial umbilical fold",
     "zh": "內側臍皺襞（韌帶）",
@@ -1530,7 +1575,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "ll",
     "regionLabel": "下肢",
     "imgs": [
-      "images/m107_mid_q48_1.jpg"
+      "images/m107_mid_q93_1.jpg",
+      "images/m107_mid_q94_1.jpg"
     ],
     "ans": "Pectineus",
     "zh": "恥骨肌",
@@ -1562,7 +1608,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q49_1.jpg"
+      "images/m107_mid_q95_1.jpg",
+      "images/m107_mid_q96_1.jpg"
     ],
     "ans": "Musculophrenic artery",
     "zh": "肌膈動脈",
@@ -1593,7 +1640,8 @@ window.ANATOMY_CARDS = (window.ANATOMY_CARDS || []).concat([
     "region": "thorax",
     "regionLabel": "胸腔",
     "imgs": [
-      "images/m107_mid_q50_1.jpg"
+      "images/m107_mid_q97_1.jpg",
+      "images/m107_mid_q98_1.jpg"
     ],
     "ans": "Lingula of left lung",
     "zh": "左肺舌葉",
