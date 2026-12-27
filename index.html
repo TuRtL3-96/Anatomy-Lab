@@ -1848,7 +1848,31 @@ select.input-select {
   function renderCurrentCard() {
     const list = getActiveCardList();
     if (!list.length) {
-      $("studyEmptyState").style.display = "block";
+      const emptyEl = $("studyEmptyState");
+      if (!CARDS.length) {
+        emptyEl.innerHTML = `
+          <h3>⚠️ 尚未載入題庫檔（data/*.js）</h3>
+          <p style="margin:10px 0 14px;line-height:1.8;">
+            網頁目前只讀到 <code>index.html</code>，找不到同層的 <code>data/</code> 資料夾。<br>
+            請確認 <code>data/m106_mid.js</code>、<code>data/m106_final.js</code>、<code>data/anatomy_extras.js</code> 已與 <code>index.html</code>、<code>images/</code> 放在同一層並推送到 GitHub。
+          </p>
+        `;
+      } else {
+        emptyEl.innerHTML = `
+          <h3>沒有符合目前篩選條件的題目</h3>
+          <p style="margin:8px 0 14px;">請放寬考次、解剖分區或學習狀態條件。</p>
+          <button class="btn btn-primary" id="resetFilterBtnInline">重設全部篩選</button>
+        `;
+        const rbtn = $("resetFilterBtnInline");
+        if (rbtn) rbtn.addEventListener("click", () => {
+          state.selectedExams = new Set(EXAMS.map(e => e.id));
+          state.selectedRegions = new Set(REGIONS.map(r => r.id));
+          state.statusFilter = "all";
+          renderFilterChips();
+          applyFilters(true);
+        });
+      }
+      emptyEl.style.display = "block";
       $("studyWorkspace").style.display = "none";
       return;
     }
