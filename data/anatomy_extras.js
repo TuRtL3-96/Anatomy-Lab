@@ -44,7 +44,7 @@
   }
 
   function hasBeSpecificFlag(c) {
-    var hay = (c.dispute || "") + " " + (c.warn || "") + " " + ((c.steps || []).join(" "));
+    var hay = (c.dispute || "") + " " + (c.warn || "") + " " + (c.spellWarn || "") + " " + ((c.steps || []).join(" "));
     return /be\s+specific/i.test(hay);
   }
 
@@ -101,7 +101,7 @@
   var disputeRules = [];
   cards.forEach(function (c) {
     var dText = cleanText(c.dispute);
-    var wText = cleanText(c.warn);
+    var wText = cleanText([c.warn, c.spellWarn].filter(Boolean).join(" "));
     var beSpec = hasBeSpecificFlag(c);
     var strictRule = hasStrictRuleFlag(c);
 
@@ -167,7 +167,7 @@
 
   function extractTrap(c, groupCards) {
     var d = cleanText(c.dispute);
-    var w = cleanText(c.warn);
+    var w = cleanText([c.spellWarn, c.warn].filter(Boolean).join(" "));
     if (!d) {
       for (var i = 0; i < groupCards.length; i++) {
         if (cleanText(groupCards[i].dispute)) {
@@ -211,7 +211,7 @@
       return /全錯|0\s*分|零分|不給分|扣分|半對/.test(c.dispute || "");
     });
     var hasStrongTrap = arr.some(function (c) {
-      return /雙胞胎|大魔王|致命|頭號|零容忍|必考|陷阱|拼字|搞混|誤認/.test((c.warn || "") + " " + (c.dispute || ""));
+      return /雙胞胎|大魔王|致命|頭號|零容忍|必考|陷阱|拼字|搞混|誤認/.test((c.warn || "") + " " + (c.spellWarn || "") + " " + (c.dispute || ""));
     });
     var rep = pickRepresentative(arr);
 

@@ -28,6 +28,10 @@
   --dispute-bg: #fff7ed;
   --dispute-border: #fb923c;
   --dispute-text: #9a3412;
+  --spell-bg: #fdf2f8;
+  --spell-border: #f9a8d4;
+  --spell-accent: #db2777;
+  --spell-text: #831843;
   --purple: #7c3aed;
   --purple-soft: #f5f3ff;
   --stage-bg: #0b1120;
@@ -60,6 +64,10 @@
   --dispute-bg: #431407;
   --dispute-border: #f97316;
   --dispute-text: #fed7aa;
+  --spell-bg: #3b0724;
+  --spell-border: #9d174d;
+  --spell-accent: #f472b6;
+  --spell-text: #fbcfe8;
   --purple: #a78bfa;
   --purple-soft: #2e1065;
   --stage-bg: #020617;
@@ -623,6 +631,26 @@ select.input-select {
   font-weight: 800;
   color: var(--warn);
   margin-bottom: 4px;
+}
+
+.spell-box {
+  background: var(--spell-bg);
+  border: 1px solid var(--spell-border);
+  border-left: 4px solid var(--spell-accent);
+  color: var(--spell-text);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+.spell-title {
+  font-weight: 800;
+  color: var(--spell-accent);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Steps */
@@ -1422,6 +1450,11 @@ body.safe-mode .is-no-thumb::after {
             <div class="others-box" id="othersBox" style="display:none;">
               <div class="others-title">🧭 周邊鄰居構造（順藤摸瓜參考）</div>
               <div class="others-tags" id="othersTags"></div>
+            </div>
+
+            <div class="spell-box" id="spellBox" style="display:none;">
+              <div class="spell-title">✏️ 考場拼字與寫法地雷</div>
+              <div id="spellText"></div>
             </div>
           </div>
 
@@ -2273,6 +2306,13 @@ body.safe-mode .is-no-thumb::after {
       $("othersBox").style.display = "none";
     }
 
+    if (card.spellWarn && card.spellWarn.trim()) {
+      $("spellBox").style.display = "block";
+      $("spellText").textContent = card.spellWarn;
+    } else {
+      $("spellBox").style.display = "none";
+    }
+
     updateMarkButtons(card);
   }
 
@@ -3037,7 +3077,7 @@ body.safe-mode .is-no-thumb::after {
         (c.accepts || []).join(" "),
         (c.steps || []).join(" "),
         (c.others || []).join(" "),
-        c.dispute || "", c.warn || ""
+        c.dispute || "", c.warn || "", c.spellWarn || ""
       ].join(" ").toLowerCase();
       return hay.includes(kw);
     });
