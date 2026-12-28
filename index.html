@@ -1248,7 +1248,7 @@ body.safe-mode .is-no-thumb::after {
       <button class="nav-btn" data-tab="pk">⚔️ 雙胞胎 PK <span class="nav-count" id="cntPk">0</span></button>
       <button class="nav-btn" data-tab="dispute">⚖️ 爭議給分 <span class="nav-count" id="cntDispute">0</span></button>
       <button class="nav-btn" data-tab="search">🔍 全域搜尋</button>
-      <button class="nav-btn" data-tab="sync">📊 進度同步</button>
+      <button class="nav-btn" data-tab="sync">💾 存檔/進度同步</button>
     </nav>
     <div class="topbar-actions">
       <button class="safe-toggle-btn safe-on" id="safeModeToggle" title="防雷遮蔽模式：隱藏全站大體照片（快捷鍵 H）">🙈 防雷中：點此全開</button>
@@ -1281,6 +1281,7 @@ body.safe-mode .is-no-thumb::after {
           <div class="chip-group" id="examChips"></div>
           <div class="filter-quick-btns">
             <button class="btn btn-sm" id="examAllBtn">全選</button>
+            <button class="btn btn-sm" id="examNoneBtn">全部不選</button>
             <button class="btn btn-sm" id="examMidBtn">全部期中</button>
             <button class="btn btn-sm" id="examFinalBtn">全部期末</button>
             <button class="btn btn-sm" id="examMockBtn">模擬考</button>
@@ -1289,7 +1290,10 @@ body.safe-mode .is-no-thumb::after {
         <div class="filter-row">
           <div class="filter-label">解剖分區</div>
           <div class="chip-group" id="regionChips"></div>
-          <button class="btn btn-sm" id="regionAllBtn">全選</button>
+          <div class="filter-quick-btns">
+            <button class="btn btn-sm" id="regionAllBtn">全選</button>
+            <button class="btn btn-sm" id="regionNoneBtn">全部不選</button>
+          </div>
         </div>
         <div class="filter-row">
           <div class="filter-label">學習狀態</div>
@@ -1550,12 +1554,12 @@ body.safe-mode .is-no-thumb::after {
       </div>
 
       <div class="panel">
-        <h3 style="margin-bottom:6px;">🔄 跨裝置進度同步（純靜態 JSON）</h3>
+        <h3 style="margin-bottom:6px;">💾 存檔與跨裝置進度同步（純靜態 JSON）</h3>
         <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
           所有已看進度、已熟練、錯題本與收藏都自動儲存在本瀏覽器。換電腦、平板或手機刷題時，只要匯出或複製下方 JSON 即可無痛同步。
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="btn btn-primary btn-sm" id="exportJsonFileBtn">📥 下載進度檔 (.json)</button>
+          <button class="btn btn-primary btn-sm" id="exportJsonFileBtn">📥 下載存檔／進度檔 (.json)</button>
           <button class="btn btn-sm" id="copyJsonBtn">📋 複製 JSON 到剪貼簿</button>
           <label class="btn btn-sm" style="cursor:pointer;">
             📤 選擇 .json 檔案匯入
@@ -2007,8 +2011,7 @@ body.safe-mode .is-no-thumb::after {
     if (!ch) return;
     const id = ch.dataset.exam;
     if (state.selectedExams.has(id)) {
-      if (state.selectedExams.size > 1) state.selectedExams.delete(id);
-      else showToast("至少需保留 1 個考次");
+      state.selectedExams.delete(id);
     } else {
       state.selectedExams.add(id);
     }
@@ -2021,8 +2024,7 @@ body.safe-mode .is-no-thumb::after {
     if (!ch) return;
     const id = ch.dataset.region;
     if (state.selectedRegions.has(id)) {
-      if (state.selectedRegions.size > 1) state.selectedRegions.delete(id);
-      else showToast("至少需保留 1 個解剖分區");
+      state.selectedRegions.delete(id);
     } else {
       state.selectedRegions.add(id);
     }
@@ -2034,6 +2036,12 @@ body.safe-mode .is-no-thumb::after {
     state.selectedExams = new Set(EXAMS.map(e => e.id));
     renderFilterChips();
     applyFilters(true);
+  });
+  $("examNoneBtn").addEventListener("click", () => {
+    state.selectedExams = new Set();
+    renderFilterChips();
+    applyFilters(true);
+    showToast("已取消全部考次，請點選想練習的年份");
   });
   function selectExamsByPredicate(pred, emptyMsg) {
     const matched = EXAMS.filter(pred).map(e => e.id);
@@ -2058,6 +2066,12 @@ body.safe-mode .is-no-thumb::after {
     state.selectedRegions = new Set(REGIONS.map(r => r.id));
     renderFilterChips();
     applyFilters(true);
+  });
+  $("regionNoneBtn").addEventListener("click", () => {
+    state.selectedRegions = new Set();
+    renderFilterChips();
+    applyFilters(true);
+    showToast("已取消全部解剖分區，請點選想練習的分區");
   });
 
   $("statusChips").addEventListener("click", e => {
